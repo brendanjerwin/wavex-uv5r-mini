@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Your WaveX Mini on your phone: texts, channel, position, clock and APRS over Bluetooth.">
+<title>WaveX Mini Phone Link</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235e5ce6'/%3E%3Crect x='7' y='6' width='11' height='20' rx='3' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M22 12q3 4 0 8M25.5 9q5 7 0 14' stroke='white' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <div class="hd"><h1>WaveX Mini</h1><span id="pill" class="pill" role="status">Not connected</span><button id="bye" class="link" hidden>Disconnect</button></div>
+</header>
+<main>
+  <section id="start">
+    <div class="card hero">
+      <div class="tile" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="7" y="5" width="12" height="22" rx="3"/><path d="M23 12q3 4 0 8M26.5 9q5 7 0 14"/></svg></div>
+      <h2>Your radio on your phone</h2>
+      <p class="dim">Read and write texts, change the channel, set the clock and your position, send APRS.</p>
+      <button id="connect" class="big">Connect</button>
+      <p id="startMsg" class="msg" role="alert"></p>
+      <button id="try" class="link">Try it without a radio</button>
+    </div>
+    <div id="nope" class="card warn" hidden></div>
+    <div id="steps" class="card">
+      <h3>The first time</h3>
+      <ol>
+        <li>On the radio open <b>Phone</b> and switch <b>Bluetooth</b> on.</li>
+        <li>Choose <b>Pair a phone</b> there.</li>
+        <li>Tap <b>Connect</b> above and choose the radio: <b>WaveX</b> and your call sign, or two letters.</li>
+        <li>Type the six digits the radio shows. It asks only this once.</li>
+      </ol>
+      <p class="dim small">Later: Bluetooth on, tap Connect, choose it again. Its name may be missing in the list then: it only shows it while pairing.</p>
+    </div>
+    <p class="dim small foot">Everything stays between this phone and the radio. This page talks to nobody else.</p>
+  </section>
+
+  <section id="app" hidden>
+    <div id="lost" class="card warn" hidden></div>
+    <div id="tabRadio" class="tab">
+      <div class="card">
+        <div class="row between"><span class="chips"><span id="cSide" class="chip blue">A</span><span id="cMode" class="chip">VFO</span><span id="cState" class="chip gray">Quiet</span></span><span id="batt" class="batt" title="The radio's battery"></span></div>
+        <div id="chName" class="chname"></div>
+        <div id="freq" class="freq">-</div>
+        <div id="split" class="dim"></div>
+        <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+        <div class="row between small dim"><span id="sig">Nothing heard</span><span id="left"></span></div>
+      </div>
+      <div class="pad">
+        <button id="down" aria-label="Channel down">&#8722;</button><button id="up" aria-label="Channel up">+</button>
+        <button id="side" class="txt">A / B</button><button id="mode" class="txt">Channel / VFO</button>
+      </div>
+      <form id="fForm" class="card row"><label class="grow">Go to a frequency or channel<input id="fIn" inputmode="decimal" autocomplete="off" placeholder="146.520 or 12"></label><button class="small-b">Go</button></form>
+      <p id="radioMsg" class="msg" role="alert"></p>
+    </div>
+
+    <div id="tabTexts" class="tab" hidden>
+      <div id="chat" class="chat" aria-live="polite"></div>
+      <div class="compose">
+        <p id="why" class="why"></p>
+        <div id="quick" class="quick"></div>
+        <form id="tForm" class="row"><input id="tIn" class="grow" maxlength="50" autocomplete="off" autocapitalize="characters" enterkeyhint="send" placeholder="Text" aria-label="Text to send"><span id="count" class="count"></span><button id="tSend" class="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></form>
+      </div>
+    </div>
+
+    <div id="tabAprs" class="tab" hidden>
+      <div class="card">
+        <h3>Beacon</h3>
+        <p class="dim">Sends your call sign and position once, for everybody to see. The radio opens APRS for it and stays there.</p>
+        <p id="aPos" class="dim"></p>
+        <button id="beacon" class="big">Send a beacon</button>
+      </div>
+      <form id="aForm" class="card"><h3>Message</h3>
+        <label>To<input id="aTo" autocomplete="off" autocapitalize="characters" maxlength="9" placeholder="N0CALL-9"></label>
+        <label>Message<input id="aTxt" autocomplete="off" maxlength="47" enterkeyhint="send"></label>
+        <button class="big">Send</button></form>
+      <p id="aMsg" class="msg" role="alert"></p>
+      <div id="aList"></div>
+    </div>
+
+    <div id="tabSet" class="tab" hidden>
+      <div class="card">
+        <h3>Position</h3>
+        <p id="posNow" class="dim"></p>
+        <button id="loc" class="big">Use this phone's location</button>
+        <div id="posBox" hidden>
+          <label>Latitude, longitude<input id="posIn" inputmode="text" autocomplete="off" placeholder="41.71463, -72.72713"></label>
+          <p id="posGrid" class="dim"></p>
+          <label class="check"><input type="checkbox" id="posAprs"> For APRS beacons too (everybody sees those)</label>
+          <button id="posSet" class="big">Put it on the radio</button>
+        </div>
+        <button id="posOff" class="link red">Take it out of the radio</button>
+        <p id="posMsg" class="msg" role="alert"></p>
+      </div>
+      <div class="card row between"><div><h3>Clock</h3><p id="clkNow" class="dim"></p></div><button id="clk" class="small-b">Set now</button></div>
+      <form id="cForm" class="card row"><label class="grow">Call sign<input id="cIn" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="N0CALL"></label><button class="small-b">Save</button></form>
+      <form id="qForm" class="card"><h3>Quick texts</h3><div id="qList"></div><button class="big">Save</button></form>
+      <p id="setMsg" class="msg" role="alert"></p>
+      <p id="about" class="dim small foot"></p>
+    </div>
+  </section>
+</main>
+<nav id="nav" hidden>
+  <button data-tab="Radio" class="on"><svg viewBox="0 0 24 24"><path d="M8 21V9h8v12zM10 9V3M10.5 12.5h3M10.5 15.5h3"/></svg>Radio</button>
+  <button data-tab="Texts"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4z"/></svg>Texts<b id="badge" hidden></b></button>
+  <button data-tab="Aprs"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>APRS</button>
+  <button data-tab="Set"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></svg>Setup</button>
+</nav>
+<script type="module">
+/*JS*/
+</script>
+</body>
+</html>

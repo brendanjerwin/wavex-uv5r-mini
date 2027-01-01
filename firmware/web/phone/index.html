@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Your WaveX Mini on your phone: texts, channel, position, clock and APRS over Bluetooth.">
+<title>WaveX Mini Phone Link</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235e5ce6'/%3E%3Crect x='7' y='6' width='11' height='20' rx='3' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M22 12q3 4 0 8M25.5 9q5 7 0 14' stroke='white' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#1c1c1f;--card2:#2c2c31;--line:#3a3a40;--ink:#fff;--dim:#aeaeb6;--blue:#0a84ff;--green:#30d158;--red:#ff6961;--orange:#ff9f0a;--indigo:#5e5ce6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;min-height:100dvh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:3;background:rgba(0,0,0,.86);backdrop-filter:blur(14px);padding:max(10px,env(safe-area-inset-top)) 16px 10px}
+.hd,main{max-width:560px;margin:0 auto;width:100%}
+.hd{max-width:528px;white-space:nowrap}.link{white-space:nowrap}
+@media(max-width:350px){.hd{gap:4px}h1{font-size:18px!important}.pill{font-size:12px!important;padding:4px 8px!important}.hd .link{padding:10px 2px}}
+.hd{display:flex;align-items:center;gap:10px}
+h1{font-size:20px;margin:0;flex:1;letter-spacing:-.01em;padding-bottom:3px;background:linear-gradient(90deg,var(--blue),#bf5af2,#ff375f) left bottom/96px 2px no-repeat}
+h2{font-size:24px;margin:14px 0 6px;letter-spacing:-.02em}h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}ol{margin:0 0 10px;padding-left:22px}li{margin:6px 0}
+main{flex:1;padding:6px 16px 24px;display:flex;flex-direction:column}
+#app{flex:1;display:flex;flex-direction:column}
+.tab{flex:1}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:0 0 12px}
+.hero{text-align:center;padding:26px 18px 18px}
+.tile{width:68px;height:68px;border-radius:17px;background:var(--indigo);margin:0 auto;display:grid;place-items:center}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile svg{width:44px}
+.dim{color:var(--dim)}.small{font-size:14px}.foot{text-align:center;margin-top:8px}.red{color:var(--red)!important}
+.warn{background:#3a2a08;color:#ffd58a}.warn b{color:#fff}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.big{display:block;width:100%;background:var(--blue);color:#fff;font-weight:600;border-radius:14px;padding:14px;min-height:50px;margin-top:8px}
+.small-b{white-space:nowrap;flex:none;background:var(--card2);border-radius:12px;padding:11px 18px;min-height:46px;font-weight:600;color:#6cb6ff;align-self:flex-end}
+.link{background:none;color:#6cb6ff;padding:10px;min-height:44px}
+.msg:empty,.why:empty{display:none}.msg{color:var(--orange);text-align:center;margin:10px 0}.msg.good{color:var(--green)}
+.pill{font-size:13px;font-weight:600;border-radius:99px;padding:4px 11px;background:var(--card2);color:var(--dim)}
+.pill.on{background:#0f3d1c;color:#5fe384}.pill.mid{background:#3d2b06;color:#ffc04d}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.chips{display:flex;gap:6px}.chip{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--card2)}
+.chip.blue{background:var(--blue)}.chip.orange{background:#c46c00}.chip.gray{color:var(--dim)}.chip.green{background:#1d8a3b}.chip.redb{background:#d3302a}
+.batt{font-weight:600;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:7px}
+.batt i{display:inline-block;width:27px;height:13px;border:1.5px solid #8e8e93;border-radius:4px;padding:1.5px}.batt i:before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--c,var(--green));border-radius:1.5px}
+.chname{font-size:18px;font-weight:600;margin-top:14px;min-height:25px}
+.freq{font-size:44px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}.freq small{font-size:20px;color:var(--dim);font-weight:500;letter-spacing:0}
+.meter{height:9px;border-radius:9px;background:var(--card2);margin:14px 0 8px;overflow:hidden}.meter i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#40c8e0,#30d158 45%,#ffd60a 70%,#ff453a);background-size:min(528px,calc(100vw - 64px)) 100%;transition:width .25s}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.pad button{background:var(--card2);border-radius:16px;font-size:32px;font-weight:500;min-height:66px;line-height:1}.pad button.txt{font-size:16px;font-weight:600;min-height:52px}.pad button:active,.quick button:active{background:var(--line)}
+label{display:block;font-size:14px;color:var(--dim);margin-bottom:10px}.row label{margin:0}
+input:not([type=checkbox]){display:block;width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:5px;min-height:46px}
+input::placeholder{color:#8c8c95}
+.check{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink);min-height:44px;margin:0}.check input{width:22px;height:22px;accent-color:var(--blue);flex:none}
+nav{position:sticky;bottom:0;z-index:3;display:flex;justify-content:center;background:rgba(20,20,22,.94);backdrop-filter:blur(14px);border-top:1px solid #2c2c30;padding:6px 8px max(6px,env(safe-area-inset-bottom))}
+nav button{position:relative;flex:1;max-width:140px;background:none;color:var(--dim);font-size:12px;font-weight:600;min-height:50px;display:flex;flex-direction:column;align-items:center;gap:2px;justify-content:center;border-radius:12px}nav svg{width:25px}nav .on{color:#409cff}
+nav b{position:absolute;top:1px;left:calc(50% + 6px);background:#d3302a;color:#fff;font-size:11px;border-radius:99px;min-width:18px;padding:1px 5px}
+#tabTexts{display:flex;flex-direction:column}
+.chat{flex:1;display:flex;flex-direction:column;gap:3px;padding:4px 0 12px;justify-content:flex-end}
+.m{max-width:82%;align-self:flex-start;margin-top:7px}.m.me{align-self:flex-end;text-align:right}
+.b{display:inline-block;text-align:left;background:var(--card2);border-radius:19px;padding:9px 14px;overflow-wrap:anywhere}.me .b{background:#0a74e0}
+.s{font-size:13px;color:var(--dim);padding:2px 8px 0}.s.ok{color:#5fe384}.s.bad{color:#ffb340}.s button{background:none;color:#6cb6ff;padding:4px 6px;font-size:13px}
+.empty{text-align:center;color:var(--dim);margin:auto;padding:40px 20px}
+.compose{position:sticky;bottom:calc(63px + env(safe-area-inset-bottom));background:var(--bg);padding:6px 0 10px;margin:0 -2px}
+.why{color:var(--orange);font-size:14px;margin:0 6px 8px}
+.quick{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 9px;scrollbar-width:none}.quick::-webkit-scrollbar{display:none}
+.quick button{flex:none;background:var(--card2);border-radius:99px;padding:8px 14px;font-size:14px;min-height:38px}
+#tForm input{border-radius:99px;margin:0;padding-left:17px}
+.count{font-size:13px;color:var(--dim);min-width:20px;text-align:right;font-variant-numeric:tabular-nums}
+.send{background:var(--blue);width:46px;height:46px;border-radius:99px;display:grid;place-items:center;flex:none}.send svg{width:24px;stroke-width:2.6;stroke:#fff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd"><h1>WaveX Mini</h1><span id="pill" class="pill" role="status">Not connected</span><button id="bye" class="link" hidden>Disconnect</button></div>
+</header>
+<main>
+  <section id="start">
+    <div class="card hero">
+      <div class="tile" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="7" y="5" width="12" height="22" rx="3"/><path d="M23 12q3 4 0 8M26.5 9q5 7 0 14"/></svg></div>
+      <h2>Your radio on your phone</h2>
+      <p class="dim">Read and write texts, change the channel, set the clock and your position, send APRS.</p>
+      <button id="connect" class="big">Connect</button>
+      <p id="startMsg" class="msg" role="alert"></p>
+      <button id="try" class="link">Try it without a radio</button>
+    </div>
+    <div id="nope" class="card warn" hidden></div>
+    <div id="steps" class="card">
+      <h3>The first time</h3>
+      <ol>
+        <li>On the radio open <b>Phone</b> and switch <b>Bluetooth</b> on.</li>
+        <li>Choose <b>Pair a phone</b> there.</li>
+        <li>Tap <b>Connect</b> above and choose the radio: <b>WaveX</b> and your call sign, or two letters.</li>
+        <li>Type the six digits the radio shows. It asks only this once.</li>
+      </ol>
+      <p class="dim small">Later: Bluetooth on, tap Connect, choose it again. Its name may be missing in the list then: it only shows it while pairing.</p>
+    </div>
+    <p class="dim small foot">Everything stays between this phone and the radio. This page talks to nobody else.</p>
+  </section>
+
+  <section id="app" hidden>
+    <div id="lost" class="card warn" hidden></div>
+    <div id="tabRadio" class="tab">
+      <div class="card">
+        <div class="row between"><span class="chips"><span id="cSide" class="chip blue">A</span><span id="cMode" class="chip">VFO</span><span id="cState" class="chip gray">Quiet</span></span><span id="batt" class="batt" title="The radio's battery"></span></div>
+        <div id="chName" class="chname"></div>
+        <div id="freq" class="freq">-</div>
+        <div id="split" class="dim"></div>
+        <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+        <div class="row between small dim"><span id="sig">Nothing heard</span><span id="left"></span></div>
+      </div>
+      <div class="pad">
+        <button id="down" aria-label="Channel down">&#8722;</button><button id="up" aria-label="Channel up">+</button>
+        <button id="side" class="txt">A / B</button><button id="mode" class="txt">Channel / VFO</button>
+      </div>
+      <form id="fForm" class="card row"><label class="grow">Go to a frequency or channel<input id="fIn" inputmode="decimal" autocomplete="off" placeholder="146.520 or 12"></label><button class="small-b">Go</button></form>
+      <p id="radioMsg" class="msg" role="alert"></p>
+    </div>
+
+    <div id="tabTexts" class="tab" hidden>
+      <div id="chat" class="chat" aria-live="polite"></div>
+      <div class="compose">
+        <p id="why" class="why"></p>
+        <div id="quick" class="quick"></div>
+        <form id="tForm" class="row"><input id="tIn" class="grow" maxlength="50" autocomplete="off" autocapitalize="characters" enterkeyhint="send" placeholder="Text" aria-label="Text to send"><span id="count" class="count"></span><button id="tSend" class="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></form>
+      </div>
+    </div>
+
+    <div id="tabAprs" class="tab" hidden>
+      <div class="card">
+        <h3>Beacon</h3>
+        <p class="dim">Sends your call sign and position once, for everybody to see. The radio opens APRS for it and stays there.</p>
+        <p id="aPos" class="dim"></p>
+        <button id="beacon" class="big">Send a beacon</button>
+      </div>
+      <form id="aForm" class="card"><h3>Message</h3>
+        <label>To<input id="aTo" autocomplete="off" autocapitalize="characters" maxlength="9" placeholder="N0CALL-9"></label>
+        <label>Message<input id="aTxt" autocomplete="off" maxlength="47" enterkeyhint="send"></label>
+        <button class="big">Send</button></form>
+      <p id="aMsg" class="msg" role="alert"></p>
+      <div id="aList"></div>
+    </div>
+
+    <div id="tabSet" class="tab" hidden>
+      <div class="card">
+        <h3>Position</h3>
+        <p id="posNow" class="dim"></p>
+        <button id="loc" class="big">Use this phone's location</button>
+        <div id="posBox" hidden>
+          <label>Latitude, longitude<input id="posIn" inputmode="text" autocomplete="off" placeholder="41.71463, -72.72713"></label>
+          <p id="posGrid" class="dim"></p>
+          <label class="check"><input type="checkbox" id="posAprs"> For APRS beacons too (everybody sees those)</label>
+          <button id="posSet" class="big">Put it on the radio</button>
+        </div>
+        <button id="posOff" class="link red">Take it out of the radio</button>
+        <p id="posMsg" class="msg" role="alert"></p>
+      </div>
+      <div class="card row between"><div><h3>Clock</h3><p id="clkNow" class="dim"></p></div><button id="clk" class="small-b">Set now</button></div>
+      <form id="cForm" class="card row"><label class="grow">Call sign<input id="cIn" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="N0CALL"></label><button class="small-b">Save</button></form>
+      <form id="qForm" class="card"><h3>Quick texts</h3><div id="qList"></div><button class="big">Save</button></form>
+      <p id="setMsg" class="msg" role="alert"></p>
+      <p id="about" class="dim small foot"></p>
+    </div>
+  </section>
+</main>
+<nav id="nav" hidden>
+  <button data-tab="Radio" class="on"><svg viewBox="0 0 24 24"><path d="M8 21V9h8v12zM10 9V3M10.5 12.5h3M10.5 15.5h3"/></svg>Radio</button>
+  <button data-tab="Texts"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4z"/></svg>Texts<b id="badge" hidden></b></button>
+  <button data-tab="Aprs"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>APRS</button>
+  <button data-tab="Set"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></svg>Setup</button>
+</nav>
+<script type="module">
+const { NUS, NUS_RX, NUS_TX, CHUNK, bleSupport, BleLink } = (() => {
+// WaveX Mini / wavexradio.com: bytes to and from the radio over Bluetooth (Web Bluetooth). Our own code, no libraries.
+//
+// The radio is a "Nordic UART" device: one characteristic it receives on, one it sends on. Only a paired phone or PC gets
+// at them: the first use asks for the six digits the radio shows (radio: Phone > Pair a phone), later ones don't.
+//
+//     import { BleLink } from './ble.js';
+//     const link = new BleLink({ onState: s => ..., onData: bytes => ... });
+//     await link.connect();                 // in a click: the browser shows its list of radios
+//     await link.write(bytes);              // comes back when the radio's side has them
+//     const four = await link.readBytes(4, 1000);     // null: not in time
+//
+// Bytes that come go to onData if there is one, else they wait for read() / readBytes(): the same calls as the cable's
+// links of the WaveX installer and channel manager (now, pause, write, drain, waitData, readBytes, read), so their
+// programming code runs over it as it is. Over Bluetooth answers take longer: give each block 4 s.
+//
+// A link that drops comes back by itself (state 'lost', then 'connected') until disconnect() is called; onData's reader
+// starts again from nothing, so throw away a half read frame on 'connected'.
+// States: 'off', 'choosing', 'connecting', 'pairing', 'connected', 'lost'.
+
+const NUS = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';   // we write
+const NUS_TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';   // the radio tells
+const CHUNK = 20;
+
+function bleSupport() {
+  const nav = globalThis.navigator || {};
+  const ua = nav.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (nav.maxTouchPoints || 0) > 1);
+  if (nav.bluetooth) return { ok: true, ios };
+  if (globalThis.isSecureContext === false) return { ok: false, ios, why: 'insecure' };
+  return { ok: false, ios, why: ios ? 'ios' : /Firefox/.test(ua) ? 'firefox' : /Safari/.test(ua) && !/Chrome/.test(ua) ? 'safari' : 'browser' };
+}
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function inTime(p, ms, what) {
+  let t;
+  return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error(what)), ms); })]).finally(() => clearTimeout(t));
+}
+
+class BleLink {
+  constructor({ onData = null, onState = null, bluetooth = null } = {}) {
+    this.onData = onData;
+    this.onState = onState;
+    this.bt = bluetooth || (globalThis.navigator && navigator.bluetooth);
+    this.state = 'off';
+    this.device = null;
+    this.rx = null;
+    this.buf = [];
+    this.waiters = [];
+    this.wanted = false;
+    this.queue = Promise.resolve();
+    this.round = 0;
+    this._gone = () => this._lost();
+    this._got = e => this._data(new Uint8Array(e.target.value.buffer, e.target.value.byteOffset, e.target.value.byteLength).slice());
+  }
+
+  get name() { return (this.device && this.device.name) || 'WaveX Mini'; }
+  get connected() { return this.state === 'connected'; }
+
+  _set(s, detail) {
+    if (this.state === s && !detail) return;
+    this.state = s;
+    if (this.onState) this.onState(s, detail);
+  }
+
+  // The browser's list, then the link. Must be called from a click or tap.
+  async connect() {
+    if (!this.bt) throw new Error('This browser has no Bluetooth for pages');
+    this._set('choosing');
+    let dev;
+    try {
+      dev = await this.bt.requestDevice({ filters: [{ services: [NUS] }, { namePrefix: 'WaveX' }], optionalServices: [NUS] });
+    } catch (e) {
+      this._set(this.wanted && this.device ? 'lost' : 'off');
+      throw e;
+    }
+    await this.use(dev);
+  }
+
+  // A radio this browser was allowed before (only where the browser keeps them): true if there was one.
+  async known() {
+    if (!this.bt || !this.bt.getDevices) return false;
+    const list = await this.bt.getDevices();
+    if (!list.length) return false;
+    await this.use(list[0]);
+    return true;
+  }
+
+  async use(dev) {
+    if (this.device && this.device !== dev) this.device.removeEventListener('gattserverdisconnected', this._gone);
+    this.device = dev;
+    dev.removeEventListener('gattserverdisconnected', this._gone);
+    dev.addEventListener('gattserverdisconnected', this._gone);
+    this.wanted = true;
+    const round = ++this.round;
+    try {
+      await this._open(round);
+    } catch (e) {
+      if (round === this.round) {
+        this.wanted = false;
+        try { dev.gatt.disconnect(); } catch { /* it wasn't */ }
+        this._set('off');
+      }
+      throw e;
+    }
+  }
+
+  async _open(round) {
+    this._set('connecting');
+    this.rx = null;
+    this.buf = [];
+    const gatt = await inTime(this.device.gatt.connect(), 20000, 'The radio did not answer');
+    const svc = await inTime(gatt.getPrimaryService(NUS), 15000, 'The radio did not answer');
+    const rx = await svc.getCharacteristic(NUS_RX), tx = await svc.getCharacteristic(NUS_TX);
+    this._set('pairing');                  // the first encrypted step: the phone may ask for the six digits here
+    tx.removeEventListener('characteristicvaluechanged', this._got);
+    tx.addEventListener('characteristicvaluechanged', this._got);
+    // some systems refuse the first try and pair only then: asked again while the radio's window (2 minutes) is open
+    const end = Date.now() + 110000;
+    for (;;) {
+      try {
+        await inTime(tx.startNotifications(), 60000, 'Pairing took too long');
+        break;
+      } catch (e) {
+        if (round !== this.round || !gatt.connected || Date.now() > end || !/authenti|encrypt|not permitted|GATT operation|NotSupported|Security/i.test(String(e))) throw e;
+        await wait(1500);
+      }
+    }
+    if (round !== this.round) throw new Error('Stopped');
+    this.rx = rx;
+    this._set('connected');
+  }
+
+  async _lost() {
+    this.rx = null;
+    this._wake();
+    if (!this.wanted || this.state === 'connecting' || this.state === 'pairing') return;
+    this._set('lost');
+    const round = ++this.round;
+    for (let n = 0; this.wanted && round === this.round; n++) {
+      await wait(Math.min(500 * 2 ** n, 10000));
+      if (!this.wanted || round !== this.round) return;
+      try {
+        await this._open(round);
+        return;
+      } catch { /* out of reach, or off: again a little later */
+        if (this.wanted && round === this.round) this._set('lost');
+      }
+    }
+  }
+
+  disconnect() {
+    this.wanted = false;
+    this.round++;
+    this.rx = null;
+    if (this.device && this.device.gatt.connected) this.device.gatt.disconnect();
+    this._wake();
+    this._set('off');
+  }
+
+  // 20 bytes a packet; the last one of each call is answered by the radio's side, so calls never run ahead of it.
+  write(bytes) {
+    const b = Uint8Array.from(bytes);
+    const job = this.queue.then(async () => {
+      for (let i = 0; i < b.length; i += CHUNK) {
+        const rx = this.rx, part = b.subarray(i, i + CHUNK), last = i + CHUNK >= b.length;
+        if (!rx) throw new Error('Not connected');
+        if (!last && rx.writeValueWithoutResponse) await rx.writeValueWithoutResponse(part);
+        else if (rx.writeValueWithResponse) await rx.writeValueWithResponse(part);
+        else await rx.writeValue(part);
+      }
+    });
+    this.queue = job.catch(() => {});
+    return job;
+  }
+
+  _data(b) {
+    if (this.onData) { this.onData(b); return; }
+    for (const x of b) this.buf.push(x);
+    this._wake();
+  }
+  _wake() { this.waiters.splice(0).forEach(f => f()); }
+
+  // the same calls as the cable's links
+  now() { return Date.now(); }
+  pause(ms) { return wait(ms); }
+  async drain() { this.buf = []; }
+  waitData(ms) {
+    return new Promise(res => {
+      const t = setTimeout(() => res(false), ms);
+      this.waiters.push(() => { clearTimeout(t); res(true); });
+    });
+  }
+  async readBytes(n, ms) {
+    const end = Date.now() + ms;
+    while (this.buf.length < n) {
+      const left = end - Date.now();
+      if (left <= 0 || !this.rx || !await this.waitData(left)) break;
+    }
+    return this.buf.length < n ? null : Uint8Array.from(this.buf.splice(0, n));
+  }
+  async read(ms) {
+    if (!this.buf.length && ms > 0 && this.rx) await this.waitData(ms);
+    return this.buf.length ? Uint8Array.from(this.buf.splice(0)) : null;
+  }
+}
+
+return { NUS, NUS_RX, NUS_TX, CHUNK, bleSupport, BleLink };
+})();
+
+const { T, TUNE, F, crc16, frame, Parser, Refused, readStatus, PhoneLink } = (() => {
+// WaveX Mini / wavexradio.com: what the phone and the radio say to each other (docs/PHONE-LINK.md). Our own code.
+const T = { HELLO: 1, STATUS: 2, TEXTS: 3, SEND: 4, STOP: 5, QUICK: 6, QUICKSET: 7, CALL: 8, POS: 9, CLOCK: 10, TUNE: 11,
+  BEACON: 12, APRSMSG: 13, SEEN: 14, BYE: 15, EV_STATUS: 0xC2, EV_TEXT: 0xC3, EV_APRS: 0xCD };
+const TUNE = { UP: 0, DOWN: 1, FREQ: 2, SIDE: 3, CHANNEL: 4, MODE: 5 };
+const F = { RX: 1, TX: 2, SCAN: 4, CH: 8, SIDE_B: 16, CLOCK: 64, POS: 128, APRS_POS: 256, SIMPLE: 512, APRS: 1024, CAN_SEND: 2048 };
+
+function crc16(b) {
+  let c = 0;
+  for (const x of b) { c ^= x << 8; for (let i = 0; i < 8; i++) c = c & 0x8000 ? (c << 1 ^ 0x1021) & 0xFFFF : c << 1 & 0xFFFF; }
+  return c;
+}
+function frame(type, seq, payload = []) {
+  const b = [type, seq, payload.length, ...payload], c = crc16(b);
+  return Uint8Array.from([0xA5, ...b, c & 255, c >> 8]);
+}
+
+// Bytes in, whole frames with a right CRC out.
+class Parser {
+  constructor(onFrame) { this.onFrame = onFrame; this.b = []; this.t = 0; }
+  reset() { this.b = []; }
+  push(bytes) {
+    const now = Date.now();
+    if (this.b.length && now - this.t > 3000) this.b = [];
+    this.t = now;
+    for (const x of bytes) this.b.push(x);
+    for (;;) {
+      const i = this.b.indexOf(0xA5);
+      if (i < 0) { this.b = []; return; }
+      if (i) this.b.splice(0, i);
+      if (this.b.length < 4 || this.b.length < this.b[3] + 6) return;
+      const n = this.b[3], c = this.b[n + 4] | this.b[n + 5] << 8;
+      if (crc16(this.b.slice(1, n + 4)) !== c) { this.b.shift(); continue; }     // not a frame: look on behind it
+      const f = this.b.splice(0, n + 6);
+      this.onFrame({ type: f[1], seq: f[2], d: Uint8Array.from(f.slice(4, n + 4)) });
+    }
+  }
+}
+
+const enc = s => Array.from(s, c => c.charCodeAt(0));
+const i32 = v => [v & 255, v >> 8 & 255, v >> 16 & 255, v >> 24 & 255];
+class Read {
+  constructor(d, at = 0) { this.d = d; this.v = new DataView(d.buffer, d.byteOffset, d.byteLength); this.i = at; }
+  u8() { return this.v.getUint8(this.i++); }
+  i8() { return this.v.getInt8(this.i++); }
+  u16() { this.i += 2; return this.v.getUint16(this.i - 2, true); }
+  u32() { this.i += 4; return this.v.getUint32(this.i - 4, true); }
+  rest() { const s = String.fromCharCode(...this.d.subarray(this.i)); this.i = this.d.length; return s; }
+  str() { const n = this.u8(); this.i += n; return String.fromCharCode(...this.d.subarray(this.i - n, this.i)); }
+}
+
+// What the radio refuses, in its own words.
+class Refused extends Error {}
+
+function readStatus(r) {
+  const s = { batt: r.u8(), cv: r.u16(), min: r.u16(), flags: r.u16(), dbm: r.i8(), ch: r.u16(), rx: r.u32() * 10, tx: r.u32() * 10,
+    unread: r.u8(), maxChars: r.u8(), textState: r.u8(), tryNo: r.u8(), name: r.str(), why: r.str() };
+  if (s.batt === 255) s.batt = null;
+  if (s.min === 0xFFFF) s.min = null;
+  return s;
+}
+
+// transport: { write(bytes) -> Promise, onData } (ble.js BleLink, or the pretend radio of sim.js)
+class PhoneLink {
+  constructor(transport, { onStatus = () => {}, onText = () => {}, onAprs = () => {} } = {}) {
+    Object.assign(this, { transport, onStatus, onText, onAprs, seq: 0, waiting: null, line: Promise.resolve() });
+    this.parser = new Parser(f => this._frame(f));
+    transport.onData = b => this.parser.push(b);
+  }
+
+  reset() {                                      // the link is new: nothing half read, nobody waiting
+    this.parser.reset();
+    if (this.waiting) { this.waiting.no(new Error('The link was lost')); this.waiting = null; }
+  }
+
+  _frame(f) {
+    if (f.type === T.EV_STATUS) this.onStatus(readStatus(new Read(f.d)));
+    else if (f.type === T.EV_TEXT) {
+      const r = new Read(f.d);
+      const m = { id: r.u32(), at: Date.now() - r.u32() * 1000, mine: r.u8() === 1, st: r.u8(), tries: r.u8(), max: r.u8(), from: r.u8(), dbm: r.i8(), report: r.i8() };
+      m.text = r.rest();
+      this.onText(m);
+    } else if (f.type === T.EV_APRS) {
+      const r = new Read(f.d);
+      const m = { id: r.u32(), at: Date.now() - r.u32() * 1000, mine: r.u8() === 1, st: r.u8(), who: r.str() };
+      m.text = r.rest();
+      this.onAprs(m);
+    } else if (this.waiting && f.type === (this.waiting.type | 0x80) && f.seq === this.waiting.seq) {
+      const w = this.waiting;
+      this.waiting = null;
+      w.yes(f.d);
+    }
+  }
+
+  // one at a time, in order
+  ask(type, payload = [], ms = 5000) {
+    const job = this.line.then(() => new Promise((yes, no) => {
+      const seq = this.seq = this.seq % 255 + 1;
+      const t = setTimeout(() => { this.waiting = null; no(new Error('The radio did not answer')); }, ms);
+      this.waiting = { type, seq, yes: d => { clearTimeout(t); yes(d); }, no: e => { clearTimeout(t); no(e); } };
+      this.transport.write(frame(type, seq, payload)).catch(e => { if (this.waiting && this.waiting.seq === seq) { this.waiting = null; clearTimeout(t); no(e); } });
+    })).then(d => {
+      if (d[0] === 1) throw new Refused(String.fromCharCode(...d.subarray(1)));
+      if (d[0]) throw new Error(d[0] === 2 ? 'This radio\'s version doesn\'t know that: update it' : 'The radio did not understand');
+      return d;
+    });
+    this.line = job.catch(() => {});
+    return job;
+  }
+
+  async hello(live = true) {
+    const r = new Read(await this.ask(T.HELLO, [1, live ? 1 : 0]), 1);
+    return { proto: r.u8(), pub: (r.u8() & 1) === 1, version: r.str(), call: r.str() };
+  }
+  async status() { return readStatus(new Read(await this.ask(T.STATUS), 1)); }
+  texts() { return this.ask(T.TEXTS); }
+  send(text) { return this.ask(T.SEND, enc(text)); }
+  stop() { return this.ask(T.STOP); }
+  seen() { return this.ask(T.SEEN); }
+  async quick() { const r = new Read(await this.ask(T.QUICK), 1), q = []; while (r.i < r.d.length) q.push(r.str()); return q; }
+  setQuick(i, text) { return this.ask(T.QUICKSET, [i, ...enc(text)]); }
+  setCall(call) { return this.ask(T.CALL, enc(call)); }
+  setPosition(lat, lon, aprs) { return this.ask(T.POS, [...i32(Math.round(lat * 1e5)), ...i32(Math.round(lon * 1e5)), aprs ? 3 : 1]); }
+  clearPosition(aprs) { return this.ask(T.POS, [...i32(0), ...i32(0), aprs ? 2 : 0]); }
+  setClock(d = new Date()) {                     // the offset goes in half hours; a quarter hour's rest goes into the time
+    const off = -d.getTimezoneOffset(), half = Math.floor(off / 30), u = new Date(d.getTime() + (off - half * 30) * 60000);
+    return this.ask(T.CLOCK, [u.getUTCFullYear() & 255, u.getUTCFullYear() >> 8, u.getUTCMonth() + 1, u.getUTCDate(), u.getUTCHours(), u.getUTCMinutes(), u.getUTCSeconds(), half & 255]);
+  }
+  tune(what, value = 0) { return this.ask(T.TUNE, [what, ...i32(value)]); }
+  setFrequency(hz) { return this.tune(TUNE.FREQ, Math.round(hz / 10)); }
+  beacon() { return this.ask(T.BEACON, [], 12000); }
+  aprsMessage(to, text) { return this.ask(T.APRSMSG, [...enc(to), 0, ...enc(text)], 12000); }
+}
+
+return { T, TUNE, F, crc16, frame, Parser, Refused, readStatus, PhoneLink };
+})();
+
+const { PretendRadio } = (() => {
+// WaveX Mini / wavexradio.com: a pretend radio for "Try it without a radio". It speaks the radio's side of the same frames
+// (proto.js) over the same calls as ble.js, so the page can't tell. Nothing is sent anywhere. Our own code.
+
+const str = s => [s.length, ...bytes(s)];
+const bytes = s => Array.from(s, c => c.charCodeAt(0));
+const u16 = v => [v & 255, v >> 8 & 255], u32 = v => [...u16(v & 0xFFFF), ...u16(v >>> 16)];
+const word = b => (b[0] | b[1] << 8 | b[2] << 16) + b[3] * 0x1000000;
+const CH = [['SIMPLEX', 14652000, 14652000], ['GMRS 15', 46255000, 46255000], ['NOAA 1', 16255000, 0], ['UHF CALL', 44600000, 44600000]];
+const ANSWERS = ['YES, 73', 'OK, SEE YOU THERE', 'GOT IT'];
+
+class PretendRadio {
+  constructor({ onState = null, speed = 1 } = {}) {
+    this.onState = onState; this.onData = null; this.state = 'off'; this.speed = speed;
+    this.name = 'Pretend radio';
+    this.parser = new Parser(f => this._ask(f));
+  }
+  get connected() { return this.state === 'connected'; }
+  _set(s) { this.state = s; if (this.onState) this.onState(s); }
+  async connect() {
+    this._set('connecting');
+    await new Promise(r => setTimeout(r, 400 / this.speed));
+    const now = Date.now();
+    this.t0 = now - 3600000;
+    this.r = { side: 0, sides: [{ mode: 1, ch: 0, freq: 14652000 }, { mode: 0, ch: 1, freq: 44600625 }], call: 'N0CALL', pos: null, aprsPos: null, clock: false, unread: 1,
+      batt: 84, live: false, quick: ['OK', 'YES', 'NO', 'ON MY WAY', 'CALL ME', 'WHERE ARE YOU?', 'BACK SOON', '73'], texts: [], aprs: [], rx: 0, tx: 0, aprsOpen: false, out: null, n: 0 };
+    this._text(false, 'AT THE TRAILHEAD, 10 MIN LATE', 0, now - 900000);
+    Object.assign(this._text(true, 'OK, WE WAIT BY THE BRIDGE', 2, now - 840000), { tries: 2, max: 8, report: -91 });
+    this.timer = setInterval(() => this._tick(), 250 / this.speed);
+    this._set('connected');
+  }
+  disconnect() { clearInterval(this.timer); this.parser.reset(); this._set('off'); }
+  async write(b) { setTimeout(() => this.connected && this.parser.push(b), 15); }
+
+  _tell(f) {                                     // as the radio does: 20 bytes at a time
+    for (let i = 0; i < f.length; i += 20) { const p = f.slice(i, i + 20); setTimeout(() => this.connected && this.onData && this.onData(p), 5); }
+  }
+  _text(mine, text, st, at = Date.now()) {
+    const m = { id: (at - this.t0 + this.r.n++) >>> 0, at, mine, text, st, tries: 0, max: mine ? 8 : 0, dbm: mine ? 0 : -78, report: 0 };
+    this.r.texts.push(m);
+    return m;
+  }
+  _side() { return this.r.sides[this.r.side]; }
+  _now() { const s = this._side(), c = CH[s.ch]; return s.mode ? { name: c[0], rx: c[1], tx: c[2], ch: s.ch + 1 } : { name: '', rx: s.freq, tx: s.freq, ch: 0 }; }
+  _why() { const n = this._now(); return !n.tx ? 'Receive only' : n.rx >= 46200000 ? 'GMRS: receive only' : !this.r.call ? 'Set your call sign' : ''; }
+  _status() {
+    const r = this.r, s = this._side(), n = this._now(), why = this._why();
+    const f = (r.rx ? F.RX : 0) | (r.tx ? F.TX : 0) | (s.mode ? F.CH : 0) | (r.side ? F.SIDE_B : 0) | (r.clock ? F.CLOCK : 0) | (r.pos ? F.POS : 0) | (r.aprsPos ? F.APRS_POS : 0)
+      | (r.aprsOpen ? F.APRS : 0) | (why ? 0 : F.CAN_SEND);
+    return [r.batt, ...u16(762), ...u16(505), ...u16(f), (r.rx ? -78 : -127) & 255, ...u16(n.ch), ...u32(n.rx), ...u32(n.tx), r.unread, n.rx >= 46200000 ? 25 : 50,
+      r.out ? 3 : 1, r.out ? r.out.tries : 0, ...str(n.name), ...str(why)];
+  }
+  _tellText(m) { this._tell(frame(T.EV_TEXT, 0, [...u32(m.id), ...u32(Math.round((Date.now() - m.at) / 1000)), m.mine ? 1 : 0, m.st, m.tries, m.max, 0x5A, m.dbm & 255, m.report & 255, ...bytes(m.text)])); m.told = m.st + '/' + m.tries; }
+  _tellAprs(m) { this._tell(frame(T.EV_APRS, 0, [...u32(m.id), ...u32(Math.round((Date.now() - m.at) / 1000)), 1, m.st, ...str(m.who), ...bytes(m.text)])); m.told = m.st; }
+
+  _tick() {
+    const r = this.r;
+    r.n2 = (r.n2 || 0) + 1;
+    if (r.tx) r.tx--;
+    if (r.rx) r.rx--;
+    if (r.out && r.n2 % 5 === 0) {
+      const m = r.out;
+      if (m.tries < (/NOBODY/.test(m.text) ? m.max : 1)) { m.tries++; r.tx = 3; }
+      else {
+        m.st = /NOBODY/.test(m.text) ? 6 : 2;
+        m.report = m.st === 2 ? -88 : 0;
+        r.out = null;
+        if (m.st === 2 && /\?|WHERE|HELLO/.test(m.text)) { r.answer = 14; }
+      }
+    }
+    if (r.answer) {
+      r.answer--;
+      if (r.answer < 5) r.rx = 2;
+      if (!r.answer) { this._text(false, ANSWERS[r.n % ANSWERS.length], 0); r.unread++; }
+    }
+    for (const a of r.aprs) if (a.st === 1 && Date.now() - a.at > 4000 / this.speed) a.st = 2;
+    if (!r.live) return;
+    for (const m of r.texts) if (m.told !== m.st + '/' + m.tries) this._tellText(m);
+    if (r.aprsOpen) for (const m of r.aprs) if (m.told !== m.st) this._tellAprs(m);
+    const s = this._status(), k = s.join();
+    if (k !== r.told || r.n2 % 20 === 0) { r.told = k; this._tell(frame(T.EV_STATUS, 0, s)); }
+  }
+
+  _ask({ type, seq, d }) {
+    const r = this.r, say = (res, more = []) => this._tell(frame(type | 0x80, seq, [res, ...more])), no = why => say(1, bytes(why)), text = String.fromCharCode(...d);
+    const s = this._side();
+    switch (type) {
+      case T.HELLO: say(0, [1, 0, ...str('0.2.0'), ...str(r.call)]); r.live = (d[1] & 1) === 1; r.told = null; r.texts.forEach(m => { m.told = null; }); r.aprs.forEach(m => { m.told = null; }); return;
+      case T.STATUS: return say(0, this._status());
+      case T.TEXTS: r.texts.forEach(m => { m.told = null; }); return say(0);
+      case T.SEND:
+        if (r.out) return no('Wait: one is going out');
+        if (this._why()) return no(this._why());
+        r.out = this._text(true, text, 1);
+        return say(0);
+      case T.STOP: if (!r.out) return no('Nothing is going out'); r.out.st = 4; r.out = null; return say(0);
+      case T.QUICK: return say(0, r.quick.flatMap(str));
+      case T.QUICKSET: r.quick[d[0]] = text.slice(1); return say(0);
+      case T.CALL: { const c = text.toUpperCase(); if (c && !/^(?=.*[A-Z])(?=.*[0-9])[A-Z0-9/]{3,10}$/.test(c)) return no('Not a call sign'); r.call = c; return say(0); }
+      case T.POS: { const p = d[8] & 1 ? [word(d) | 0, word(d.subarray(4)) | 0] : null; r.pos = p; if (d[8] & 2) r.aprsPos = p; return say(0); }
+      case T.CLOCK: r.clock = true; return say(0);
+      case T.TUNE: {
+        const v = word(d.subarray(1));
+        if (d[0] === TUNE.UP || d[0] === TUNE.DOWN) { const k = d[0] === TUNE.UP ? 1 : -1; if (s.mode) s.ch = (s.ch + k + CH.length) % CH.length; else s.freq += k * 1250; }
+        else if (d[0] === TUNE.FREQ) { if (v < 1800000 || v > 99999999) return no('Out of range'); s.mode = 0; s.freq = v; }
+        else if (d[0] === TUNE.SIDE) r.side ^= 1;
+        else if (d[0] === TUNE.CHANNEL) { if (!v || v > CH.length) return no('Empty channel'); s.mode = 1; s.ch = v - 1; }
+        else s.mode ^= 1;
+        return say(0);
+      }
+      case T.BEACON: if (!r.call) return no('Set your call sign'); if (!r.aprsPos) return no('Set APRS\'s position first'); r.aprsOpen = true; r.tx = 4; setTimeout(() => say(0), 1200 / this.speed); return;
+      case T.APRSMSG: { const k = text.indexOf('\0'); r.aprsOpen = true; r.tx = 4; r.aprs.push({ id: r.n++ + 1, at: Date.now(), who: text.slice(0, k), text: text.slice(k + 1), st: 1 }); setTimeout(() => say(0), 1200 / this.speed); return; }
+      case T.SEEN: r.unread = 0; return say(0);
+      case T.BYE: r.live = false; return say(0);
+      default: return say(2, bytes('Not in this version'));
+    }
+  }
+}
+
+return { PretendRadio };
+})();
+
+// WaveX Mini / wavexradio.com: the phone page. Our own code. build.py puts this file, its modules and page.css into index.html.
+
+const $ = id => document.getElementById(id);
+const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+let transport = null, link = null, status = null, tab = 'Radio', quick = [], pretend = false, info = null;
+const texts = new Map(), aprs = new Map();
+
+/* ------------------------------------------------------------------ connecting */
+const sup = bleSupport();
+function noBluetooth() {
+  const box = $('nope');
+  box.hidden = false;
+  $('connect').disabled = true;
+  box.innerHTML = {
+    ios: '<b>iPhone and iPad: Safari can’t do this.</b> Apple’s browsers have no Bluetooth for web pages. The free app <b>Bluefy</b> from the App Store is a browser that does: open this page in it. Or use an Android phone or a computer with Chrome.',
+    safari: '<b>Safari can’t do this.</b> It has no Bluetooth for web pages. Open this page in <b>Chrome</b> or <b>Edge</b> on this Mac.',
+    firefox: '<b>Firefox can’t do this.</b> It has no Bluetooth for web pages. Open this page in <b>Chrome</b> or <b>Edge</b>.',
+    insecure: '<b>This copy of the page has no Bluetooth.</b> Browsers allow it only on https pages. Open it at wavexradio.com/uv5rmini/phone.',
+    browser: '<b>This browser has no Bluetooth for web pages.</b> Use <b>Chrome</b> or <b>Edge</b> on Android, Windows or a Mac. On Linux it has to be switched on in Chrome’s flags.',
+  }[sup.why];
+}
+if (!sup.ok) noBluetooth();
+
+const PILL = { off: ['Not connected', ''], choosing: ['Choose the radio', 'mid'], connecting: ['Connecting', 'mid'], pairing: ['Pairing', 'mid'], connected: ['Connected', 'on'], lost: ['Reconnecting', 'mid'] };
+function onState(s) {
+  const [t, c] = PILL[s];
+  $('pill').textContent = pretend && s === 'connected' ? 'Pretend radio' : t;
+  $('pill').className = 'pill ' + c;
+  $('bye').hidden = s === 'off' || s === 'choosing';
+  if (s === 'pairing') msg('startMsg', 'If your phone asks for a code: type the six digits the radio shows.', true);
+  if (s === 'connecting' || s === 'lost') link && link.reset();
+  if (s === 'lost') {
+    $('lost').hidden = false;
+    $('lost').textContent = 'The link to the radio dropped. It comes back by itself when the radio is near, Bluetooth is on and its FM radio is off.';
+  }
+  if (s === 'connected') opened().catch(e => { if (transport && transport.connected) { msg('startMsg', e.message); leave(); } });
+  if (s === 'off') closed();
+}
+
+async function go(t, isPretend) {
+  pretend = isPretend;
+  transport = t;
+  link = new PhoneLink(t, { onStatus: showStatus, onText: gotText, onAprs: gotAprs });
+  msg('startMsg', '');
+  $('connect').disabled = $('try').disabled = true;
+  try {
+    await t.connect();
+  } catch (e) {
+    const none = e && e.name === 'NotFoundError';
+    msg('startMsg', none ? 'No radio chosen. Not in the list? On the radio: Phone, Bluetooth on, Pair a phone.' : 'That didn’t work: ' + plain(e) + ' On the radio, open Phone > Pair a phone and try again.');
+    onState('off');
+  }
+  $('connect').disabled = !sup.ok;
+  $('try').disabled = false;
+}
+const plain = e => String((e && e.message) || e).replace(/^.*?DOMException:\s*/, '').replace(/([^.!?])$/, '$1.');
+$('connect').onclick = () => go(new BleLink({ onState }), false);
+$('try').onclick = () => go(new PretendRadio({ onState, speed: Number(new URLSearchParams(location.search).get('speed')) || 1 }), true);
+const leave = () => { if (transport) transport.disconnect(); };
+$('bye').onclick = leave;
+
+async function opened() {
+  $('lost').hidden = true;
+  info = await link.hello(true);
+  msg('startMsg', '');
+  $('start').hidden = true;
+  $('app').hidden = $('nav').hidden = false;
+  $('cIn').value = info.call;
+  $('about').textContent = 'WaveX Mini ' + info.version + (pretend ? '. A pretend radio: nothing is sent.' : '. To forget this phone, remove the radio in its Bluetooth settings.');
+  quick = await link.quick();
+  showQuick();
+  await setClock(true);
+}
+function closed() {
+  $('start').hidden = false;
+  $('app').hidden = $('nav').hidden = $('lost').hidden = true;
+  status = null;
+  texts.clear();
+  aprs.clear();
+  drawTexts();
+  drawAprs();
+  show('Radio');
+}
+
+/* ------------------------------------------------------------------ small parts */
+const timers = {};
+function msg(id, text, good) {
+  $(id).textContent = text;
+  $(id).classList.toggle('good', !!good);
+  clearTimeout(timers[id]);
+  if (text && good && id !== 'startMsg') timers[id] = setTimeout(() => { $(id).textContent = ''; }, 5000);
+}
+// a request from a button: it waits, then says what came of it
+async function act(btn, where, job, done) {
+  if (btn) btn.disabled = true;
+  try {
+    await job();
+    msg(where, done || '', true);
+    return true;
+  } catch (e) {
+    msg(where, plain(e));
+    return false;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+const mhz = hz => { let s = (hz / 1e6).toFixed(5); while (/\.\d{3}\d*0$/.test(s) && !/\.\d{3}$/.test(s)) s = s.slice(0, -1); return s; };
+const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+function sUnits(dbm, hz) { const s9 = hz > 30e6 ? -93 : -73, u = Math.round((dbm - s9) / 6) + 9; return dbm >= s9 + 10 ? 'S9+' + Math.floor((dbm - s9) / 10) * 10 : 'S' + Math.max(0, Math.min(9, u)); }
+
+function show(name) {
+  tab = name;
+  for (const b of $('nav').querySelectorAll('button')) { const on = b.dataset.tab === name; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'page' : 'false'); }
+  for (const t of ['Radio', 'Texts', 'Aprs', 'Set']) $('tab' + t).hidden = t !== name;
+  if (name === 'Texts') { seen(); toEnd(); } else window.scrollTo(0, 0);
+}
+$('nav').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.tab); };
+
+/* ------------------------------------------------------------------ the radio */
+function showStatus(s) {
+  status = s;
+  const f = s.flags, side = f & F.SIDE_B ? 'B' : 'A';
+  $('cSide').textContent = side;
+  $('cSide').className = 'chip ' + (side === 'A' ? 'blue' : 'orange');
+  $('cMode').textContent = f & F.CH ? 'CH ' + s.ch : 'VFO';
+  const [st, cls] = f & F.TX ? ['Sending', 'redb'] : f & F.RX ? ['Receiving', 'green'] : f & F.SCAN ? ['Scanning', ''] : ['Quiet', 'gray'];
+  $('cState').textContent = st;
+  $('cState').className = 'chip ' + cls;
+  $('chName').textContent = f & F.CH ? s.name || 'Channel ' + s.ch : 'Frequency';
+  $('freq').replaceChildren(mhz(s.rx), ' ', make('small', '', 'MHz'));
+  const d = s.tx - s.rx;
+  $('split').textContent = !s.tx ? 'Receive only' : !d ? 'Simplex' : Math.abs(d) < 5e7 ? 'Sends ' + (d > 0 ? '+' : '−') + mhz(Math.abs(d)) + ' MHz' : 'Sends on ' + mhz(s.tx) + ' MHz';
+  $('sig').textContent = f & F.RX ? sUnits(s.dbm, s.rx) + ', ' + s.dbm + ' dBm' : 'Nothing heard';
+  $('bar').style.width = f & F.RX ? Math.max(4, Math.min(100, (s.dbm + 141) / 88 * 100)) + '%' : '0';
+  const i = make('i');
+  i.style.setProperty('--p', (s.batt === null ? 0 : s.batt) + '%');
+  if (s.batt !== null && s.batt < 20) i.style.setProperty('--c', 'var(--red)');
+  $('batt').replaceChildren(s.batt === null ? '?' : s.batt + ' %', i);
+  $('left').textContent = s.min === null ? '' : s.min >= 60 ? Math.floor(s.min / 60) + ' h ' + s.min % 60 + ' min left' : s.min + ' min left';
+  for (const b of ['up', 'down', 'side', 'mode']) $(b).disabled = !!(f & (F.TX | F.SIMPLE));
+  $('why').textContent = f & F.SIMPLE ? 'The radio is in simple mode: no texts from here.' : s.why ? why(s.why) : '';
+  $('badge').hidden = !s.unread || tab === 'Texts';
+  $('badge').textContent = s.unread;
+  if (s.unread && tab === 'Texts' && document.visibilityState === 'visible') seen();
+  $('tIn').maxLength = s.maxChars;
+  countUp();
+  $('posNow').textContent = f & F.POS ? 'The radio has a position' + (f & F.APRS_POS ? ', and APRS has one too.' : '. APRS has none.') : f & F.APRS_POS ? 'Only APRS has a position.' : 'The radio has no position yet.';
+  $('posOff').hidden = !(f & (F.POS | F.APRS_POS));
+  $('aPos').textContent = f & F.APRS_POS ? '' : 'APRS has no position yet: set it under Setup, with the box for APRS ticked.';
+  $('beacon').disabled = !(f & F.APRS_POS);
+  if (!(f & F.CLOCK)) $('clkNow').textContent = 'The radio doesn’t know the time.';
+}
+const why = w => /call sign/i.test(w) ? 'No texts yet: set your call sign under Setup.' : 'No text can go out here: ' + w + '.';
+const tune = (what, v) => act(null, 'radioMsg', () => link.tune(what, v));
+$('up').onclick = () => tune(TUNE.UP);
+$('down').onclick = () => tune(TUNE.DOWN);
+$('side').onclick = () => tune(TUNE.SIDE);
+$('mode').onclick = () => tune(TUNE.MODE);
+$('fForm').onsubmit = e => {
+  e.preventDefault();
+  const t = $('fIn').value.trim().replace(',', '.');
+  if (/^\d{1,3}$/.test(t)) tune(TUNE.CHANNEL, Number(t)).then(ok => { if (ok) $('fIn').value = ''; });
+  else if (/^\d{2,4}\.\d{1,6}$/.test(t)) act(null, 'radioMsg', () => link.setFrequency(Math.round(Number(t) * 1e6))).then(ok => { if (ok) $('fIn').value = ''; });
+  else msg('radioMsg', 'A frequency like 146.520, or a channel number 1 to 999.');
+};
+
+/* ------------------------------------------------------------------ texts */
+const STATE = {
+  1: m => m.tries > 1 ? 'Sending, try ' + m.tries + ' of ' + m.max : 'Sending',
+  2: m => 'Delivered' + (m.report ? ', heard there at ' + sUnits(m.report, status ? status.rx : 146e6) : ''),
+  3: () => 'Not sent', 4: () => 'Stopped', 5: () => 'Sent', 6: () => 'Sent, no receipt', 7: () => 'Sent, no receipt', 8: () => 'Channel busy, not sent',
+};
+function gotText(m) {
+  const isNew = !texts.has(m.id);
+  if (!isNew) m.at = texts.get(m.id).at;
+  texts.set(m.id, m);
+  drawTexts();
+  if (tab === 'Texts' && isNew) toEnd();
+}
+function drawTexts() {
+  const box = $('chat');
+  if (!texts.size) { box.replaceChildren(make('p', 'empty', 'No texts yet. What the radio hears while this page is connected shows here.')); return; }
+  box.replaceChildren(...[...texts.values()].sort((a, b) => a.at - b.at).map(m => {
+    const e = make('div', 'm' + (m.mine ? ' me' : ''));
+    e.append(make('div', 'b', m.text));
+    const line = make('div', 's', m.mine ? STATE[m.st](m) + ' · ' + clock(m.at) : sUnits(m.dbm, status ? status.rx : 146e6) + ' · ' + clock(m.at));
+    if (m.st === 2) line.classList.add('ok');
+    if ([3, 4, 8].includes(m.st)) line.classList.add('bad');     // no receipt isn't a failure: it may well be there
+    if (m.mine && m.st === 1) { const b = make('button', '', 'Stop'); b.onclick = () => act(b, 'why', () => link.stop()); line.append(b); }
+    if (m.mine && [3, 6, 7, 8].includes(m.st)) { const b = make('button', '', 'Send again'); b.onclick = () => sendText(m.text); line.append(b); }
+    e.append(line);
+    return e;
+  }));
+}
+const toEnd = () => requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight));
+let telling = false;
+async function seen() {
+  if (!status || !status.unread || telling) return;
+  telling = true;
+  try { await link.seen(); } catch { /* the next status asks again */ }
+  telling = false;
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && tab === 'Texts') seen(); });
+// what the radios can show: capital letters, digits and the usual signs
+const radioText = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').toUpperCase().replace(/[^ -~]/g, '');
+function countUp() { const max = $('tIn').maxLength, n = radioText($('tIn').value).trim().length; $('count').textContent = n ? max - n : ''; $('tSend').disabled = !n || n > max; }
+$('tIn').oninput = countUp;
+function sendText(t) {
+  return act(null, 'why', () => link.send(t)).then(ok => { toEnd(); return ok; });
+}
+$('tForm').onsubmit = async e => {
+  e.preventDefault();
+  const t = radioText($('tIn').value).trim();
+  if (!t) return;
+  $('tSend').disabled = true;
+  if (await sendText(t)) $('tIn').value = '';
+  countUp();
+};
+function showQuick() {
+  $('quick').replaceChildren(...quick.filter(Boolean).map(q => { const b = make('button', '', q); b.type = 'button'; b.onclick = () => { $('tIn').value = q; countUp(); $('tIn').focus(); }; return b; }));
+  $('qList').replaceChildren(...Array.from({ length: 8 }, (_, i) => { const l = make('label', '', 'Quick text ' + (i + 1)), x = make('input'); x.maxLength = 24; x.value = quick[i] || ''; l.append(x); return l; }));
+}
+
+/* ------------------------------------------------------------------ APRS */
+const ASTATE = { 0: 'Heard', 1: 'Sent', 2: 'Received there', 3: 'Refused there', 4: 'Confirmed by us' };
+function gotAprs(m) { if (aprs.has(m.id)) m.at = aprs.get(m.id).at; aprs.set(m.id, m); drawAprs(); }
+function drawAprs() {
+  $('aList').replaceChildren(...[...aprs.values()].reverse().map(m => {
+    const c = make('div', 'card');
+    c.append(make('b', '', (m.mine ? 'To ' : 'From ') + m.who), make('div', '', m.text), make('div', 's' + (m.st === 2 ? ' ok' : ''), ASTATE[m.st] + ' · ' + clock(m.at)));
+    c.lastChild.style.padding = '2px 0 0';
+    return c;
+  }));
+}
+$('beacon').onclick = () => { msg('aMsg', 'The radio opens APRS and sends.', true); act($('beacon'), 'aMsg', () => link.beacon(), 'Beacon sent.'); };
+$('aForm').onsubmit = e => {
+  e.preventDefault();
+  const to = $('aTo').value.trim().toUpperCase(), t = $('aTxt').value.normalize('NFD').replace(/[^ -~]/g, '').trim();
+  if (!/^[A-Z0-9]{3,6}(-\d{1,2})?$/.test(to)) return msg('aMsg', 'To whom? A call sign like N0CALL-9.');
+  if (!t) return msg('aMsg', 'Write a message first.');
+  msg('aMsg', 'The radio opens APRS and sends.', true);
+  act(e.submitter, 'aMsg', () => link.aprsMessage(to, t), 'Sent. Its state shows below.').then(ok => { if (ok) $('aTxt').value = ''; });
+};
+
+/* ------------------------------------------------------------------ setup */
+function grid(lat, lon) {
+  let a = lon + 180, b = lat + 90;
+  const A = n => String.fromCharCode(65 + n), g = A(Math.floor(a / 20)) + A(Math.floor(b / 10)) + Math.floor(a % 20 / 2) + Math.floor(b % 10);
+  a = a % 2 * 12; b = b % 1 * 24;
+  return g + A(Math.floor(a)).toLowerCase() + A(Math.floor(b)).toLowerCase();
+}
+function readPos() {
+  const m = $('posIn').value.match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
+  const lat = m && Number(m[1]), lon = m && Number(m[2]);
+  return m && Math.abs(lat) < 90 && Math.abs(lon) < 180 ? [lat, lon] : null;
+}
+$('posIn').oninput = () => { const p = readPos(); $('posGrid').textContent = p ? 'Grid ' + grid(...p) : ''; $('posSet').disabled = !p; };
+$('loc').onclick = () => {
+  if (!navigator.geolocation) { $('posBox').hidden = false; $('posIn').oninput(); return msg('posMsg', 'This browser gives no location. Type it in.'); }
+  $('loc').disabled = true;
+  msg('posMsg', 'Asking the phone', true);
+  navigator.geolocation.getCurrentPosition(p => {
+    $('loc').disabled = false;
+    $('posBox').hidden = false;
+    $('posIn').value = p.coords.latitude.toFixed(5) + ', ' + p.coords.longitude.toFixed(5);
+    $('posIn').oninput();
+    msg('posMsg', 'Within about ' + Math.round(p.coords.accuracy) + ' m. Not on the radio yet.', true);
+  }, e => {
+    $('loc').disabled = false;
+    $('posBox').hidden = false;
+    $('posIn').oninput();
+    msg('posMsg', e.code === 1 ? 'The phone didn’t allow it. Type it in, or allow location for this page.' : 'No location right now. Try again outside, or type it in.');
+  }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+};
+$('posSet').onclick = () => { const p = readPos(); if (p) act($('posSet'), 'posMsg', () => link.setPosition(p[0], p[1], $('posAprs').checked), 'The radio has it.'); };
+$('posOff').onclick = () => act($('posOff'), 'posMsg', () => link.clearPosition(true), 'Taken out, for APRS too.');
+async function setClock(quiet) {
+  const ok = await act(quiet ? null : $('clk'), 'setMsg', () => link.setClock(new Date()), quiet ? '' : 'The clock is set.');
+  if (ok) $('clkNow').textContent = 'Set from this phone at ' + clock(Date.now()) + '. The radio forgets it when it is off.';
+}
+$('clk').onclick = () => setClock(false);
+$('cForm').onsubmit = e => {
+  e.preventDefault();
+  const c = $('cIn').value.trim().toUpperCase();
+  act(e.submitter, 'setMsg', () => link.setCall(c), c ? 'Call sign saved.' : 'Call sign taken out.').then(ok => { if (ok) $('cIn').value = c; });
+};
+$('qForm').onsubmit = async e => {
+  e.preventDefault();
+  const want = [...$('qList').querySelectorAll('input')].map(x => radioText(x.value).trim());
+  await act(e.submitter, 'setMsg', async () => { for (let i = 0; i < 8; i++) if (want[i] !== (quick[i] || '')) await link.setQuick(i, want[i]); }, 'Quick texts saved.');
+  quick = await link.quick().catch(() => quick);
+  showQuick();
+};
+drawTexts();
+countUp();
+
+</script>
+</body>
+</html>

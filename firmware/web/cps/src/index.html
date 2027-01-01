@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<!--
+  SPDX-License-Identifier: GPL-3.0-or-later
+  WaveX Mini CPS, wavexradio.com
+  One file, works offline: everything on a Baofeng UV-5R Mini running WaveX Mini: channels, zones, settings, its look,
+  pictures; over the programming cable or Bluetooth (Chrome or Edge on a computer).
+  Copyright (C) 2026 WaveX. This program is free software: you can redistribute it and/or modify it under the terms of
+  the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at
+  your option) any later version. It is distributed WITHOUT ANY WARRANTY; see the GNU General Public License.
+  Build {{BUILD}}
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="color-scheme" content="dark">
+<title>WaveX Mini CPS</title>
+<link rel="icon" href="{{MARK}}">
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side">
+  <div class="brand"><img src="{{MARK}}" width="38" height="38" alt=""><span><b>WaveX CPS</b><small>UV-5R Mini</small></span></div>
+  <nav class="nav" id="nav" aria-label="Sections">
+    <button data-tab="radio" aria-current=page><i style="--c:#0a84ff"><svg class="ic"><use href="#i-radio"/></svg></i><span>Your radio</span><em hidden></em></button>
+    <button data-tab="channels"><i style="--c:#30d158"><svg class="ic"><use href="#i-list"/></svg></i><span>Channels</span><em hidden></em></button>
+    <button data-tab="zones"><i style="--c:#5e5ce6"><svg class="ic"><use href="#i-pin"/></svg></i><span>Zones</span><em hidden></em></button>
+    <button data-tab="settings"><i style="--c:#8e8e98"><svg class="ic"><use href="#i-gear"/></svg></i><span>Settings</span><em hidden></em></button>
+    <button data-tab="studio"><i style="--c:#ff375f"><svg class="ic"><use href="#i-brush"/></svg></i><span>Studio</span><em hidden></em></button>
+    <button data-tab="pictures"><i style="--c:#bf5af2"><svg class="ic"><use href="#i-image"/></svg></i><span>Pictures</span><em hidden></em></button>
+    <button data-tab="live"><i style="--c:#40c8e0"><svg class="ic"><use href="#i-screen"/></svg></i><span>Live screen</span><em hidden></em></button>
+    <button data-tab="backups" class=gap><i style="--c:#ff9f0a"><svg class="ic"><use href="#i-box"/></svg></i><span>Kept copies</span><em hidden></em></button>
+    <button data-tab="guide"><i style="--c:#ffb43c"><svg class="ic"><use href="#i-book"/></svg></i><span>Quick guide</span><em hidden></em></button>
+  </nav>
+  <div class="conn">
+    <button class="btn primary wide" id="bWrite" disabled><svg class="ic"><use href="#i-up2"/></svg><span>Write to radio</span></button>
+    <div class="state">
+      <div class="pill" id="radioPill"><i></i><span>No radio</span></div>
+      <p class="dim" id="stSub">Works without a radio too.</p>
+      <div class="btns2"><button class="btn ghost sm" id="bConnect">Connect</button><button class="btn ghost sm" id="bRead" disabled>Read</button></div>
+    </div>
+    <div class="undo2"><button class="tbtn" id="gUndo" title="Undo (Ctrl+Z)"><svg class="ic"><use href="#i-undo"/></svg>Undo</button><button class="tbtn" id="gRedo" title="Redo (Ctrl+Y)"><svg class="ic"><use href="#i-redo"/></svg>Redo</button></div>
+  </div>
+</aside>
+<main>
+<section class="tab on" id="tab-radio"><div class="page" id="pgRadio"></div></section>
+
+<section class="tab" id="tab-channels">
+  <div class="emptycard" id="chEmpty">
+    <div class="ecard">
+      <img src="{{LOGO}}" width="64" height="64" alt="" class="elogo">
+      <h2>No channels here yet</h2>
+      <p class="dim">Read them from your radio, open a file, or try things out with the example.</p>
+      <div class="btns center"><button class="btn primary" id="eConnect">Connect and read</button></div>
+      <div class="or">or</div>
+      <div class="btns center"><button class="btn ghost sm" data-act="demo">Try the example</button><button class="btn ghost sm" data-act="open">Open a file</button><button class="btn ghost sm" data-act="import">Import a CHIRP CSV</button><button class="btn ghost sm" data-act="new">Start empty</button></div>
+      <p class="dim small" id="eLast" hidden></p>
+    </div>
+  </div>
+  <div class="work" id="chWork" hidden>
+    <div class="wtop">
+      <h1 id="edTitle">Channels</h1><span class="zsub" id="edSub"></span>
+      <div class="spacer"></div>
+      <div class="seg" role="tablist" aria-label="Channels or VFOs"><button role="tab" data-cv="ch" class="on">Channels</button><button role="tab" data-cv="vfo">VFO A and B</button></div>
+      <button class="btn ghost sm" data-act="presets"><svg class="ic"><use href="#i-star"/></svg>Ready channels</button>
+      <button class="btn primary sm" id="cAdd"><svg class="ic"><use href="#i-plus"/></svg>Add channel</button>
+    </div>
+    <div id="cvCh" class="cv"><div class="toolbar" id="toolbar">
+      <div class="tgroup">
+        <button class="ibtn" id="cIns" title="Insert an empty slot here; the channels below move down (Insert)"><svg class="ic"><use href="#i-ins"/></svg></button>
+        <button class="ibtn" id="cDup" title="Duplicate into the next free slots (Ctrl+D)"><svg class="ic"><use href="#i-copy"/></svg></button>
+        <button class="ibtn danger" id="cDel" title="Delete (Delete); Shift+Delete also closes the gap"><svg class="ic"><use href="#i-trash"/></svg></button>
+        <button class="ibtn" id="cUp" title="Move up (Alt+Up)"><svg class="ic"><use href="#i-up"/></svg></button>
+        <button class="ibtn" id="cDown" title="Move down (Alt+Down)"><svg class="ic"><use href="#i-dn"/></svg></button>
+      </div>
+      <div class="menuwrap"><button class="tbtn" id="sortBtn">Sort <svg class="ic sm"><use href="#i-down"/></svg></button>
+        <div class="menu" id="sortMenu" hidden>
+          <button data-act="sort-rx">By frequency</button>
+          <button data-act="sort-name">By name</button>
+          <button data-act="close">Close the gaps (from channel 1, no empty slots between)</button>
+        </div></div>
+      <button class="tbtn" id="cFill" title="The selected rows take the value of the first one in this column">Fill down</button>
+      <div class="spacer"></div>
+      <div class="menuwrap"><button class="tbtn" id="fileBtn" aria-haspopup="true" aria-expanded="false"><svg class="ic"><use href="#i-file"/></svg>Files <svg class="ic sm"><use href="#i-down"/></svg></button>
+        <div class="menu right" id="fileMenu" role="menu" hidden>
+          <button data-act="import">Import a CHIRP CSV...</button>
+          <button data-act="export">Export a CHIRP CSV</button>
+          <hr>
+          <button data-act="open">Open a saved file<kbd>Ctrl+O</kbd></button>
+          <button data-act="save">Save everything as a file<kbd>Ctrl+S</kbd></button>
+        </div></div>
+      <label class="search"><svg class="ic"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Find" title="Find a name, a frequency or a tone (Ctrl+F)" spellcheck="false" aria-label="Find"></label>
+      <select id="fShow" class="tsel" aria-label="Show"><option value="all">All 999 slots</option><option value="used">Channels only</option><option value="scan">In the scan list</option><option value="prob">With a problem</option></select>
+      <button class="tbtn prob" id="probBtn" title="Problems"><svg class="ic"><use href="#i-warn"/></svg><span>No problems</span><b hidden></b></button>
+    </div>
+    <div class="gridcard"><div id="grid"></div></div>
+    <div class="statusline" id="chStatus"></div></div>
+    <div id="cvVfo" class="cv vfos" hidden><div class="vgrid">
+      <div class="card"><div class="cardhead"><h3>VFO A</h3><span class="dim small" id="vaNote"></span></div><div class="form" id="vfoA"></div></div>
+      <div class="card"><div class="cardhead"><h3>VFO B</h3><span class="dim small" id="vbNote"></span></div><div class="form" id="vfoB"></div></div>
+      <div class="card"><h3>DTMF codes</h3><div class="kv" id="dtmfKv"></div><p class="dim small" style="margin-top:10px">Shown as the radio has them; this page doesn't change them.</p></div>
+    </div></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-zones"><div class="page wide" id="pgZones"></div></section>
+<section class="tab" id="tab-settings"><div class="page" id="pgSettings"></div></section>
+<section class="tab" id="tab-studio"><div class="page" id="pgStudio"></div></section>
+<section class="tab" id="tab-pictures"><div class="page" id="pgPictures"></div></section>
+<section class="tab" id="tab-live"><div class="page" id="pgLive"></div></section>
+
+<section class="tab" id="tab-backups"><div class="page">
+  <div class="phead"><h1>Kept copies</h1><p class="dim">Every read from the radio is kept here, and before each write, what the radio had. They stay in this browser on this computer (the newest <span id="bkKeep">30</span>).</p></div>
+  <div class="rgrid">
+    <div class="card"><h2>Undo the last write</h2><p class="dim" id="undoNote">Puts back what the radio had before the last write from this page. You see what changes first.</p><div class="btns"><button class="btn primary" id="bkUndo" disabled>Undo the last write</button></div></div>
+    <div class="card"><h2>A file to keep anywhere</h2><p class="dim">Channels, VFOs, zones, settings, look and pictures in one file. The WaveX installer's backup files open here too.</p><div class="btns"><button class="btn ghost" data-act="save">Save a file</button><button class="btn ghost" data-act="open">Open a file</button></div></div>
+    <div class="card span2"><div class="cardhead"><h2>Copies</h2><span class="dim small" id="bkWhere"></span></div><div class="bklist" id="bkList"></div></div>
+  </div>
+</div></section>
+
+<section class="tab" id="tab-guide"><div class="page" id="pgGuide">
+  <div class="phead"><h1>Quick guide</h1><p class="dim">Read, change, write. Nothing on the radio changes until you press Write and say yes.</p></div>
+  <div class="card"><ol class="guide">
+    <li><b>Get the radio ready</b><span>Turn it on and leave it on its home screen. Push the programming cable's plug all the way in, or turn Bluetooth on (on the radio: Phone; the first time choose Pair a phone and type the six digits it shows).</span></li>
+    <li><b>Connect</b><span>Pick <b>Cable</b> or <b>Bluetooth</b>, press <b>Connect</b> and choose the radio in the browser's list. The cable is often called "USB Serial" or "CH340". The page then reads the radio; a copy is kept each time.</span></li>
+    <li><b>Change things</b><span><b>Channels</b> works like a spreadsheet. <b>Zones</b> are groups of channels. <b>Settings</b> has the keys, simple mode, the emergency card, Text, APRS and more. <b>Studio</b> is the radio's look, with the real screen beside it. <b>Pictures</b> are the four photos the radio can send.</span></li>
+    <li><b>Write to radio</b><span>You see what changes first. What the radio has is kept on this computer, only what changed is written, and it is all read back and compared. <b>Kept copies &gt; Undo the last write</b> puts things back.</span></li>
+  </ol></div>
+  <div class="rgrid" style="margin-top:16px">
+    <div class="card"><h2>What this page touches</h2><ul class="plain">
+      <li><b>Reads</b> the channels, VFOs, settings, DTMF codes and the radio's calibration (to tell your radios apart), and with WaveX Mini its zones, look, pictures, Text and APRS settings.</li>
+      <li><b>Writes</b> only those, never the calibration: every write goes through a check that refuses any other place before a byte is sent.</li>
+      <li><b>Never</b> updates the firmware and never makes the radio transmit. Things that send by themselves are marked <span class="air"><svg class="ic sm"><use href="#i-air"/></svg>sends by itself</span> and are off until you turn them on.</li>
+      <li>The radio can't transmit while the cable is busy. This page only talks to it when you press Connect, Read, Write or a picture button.</li>
+      <li>Nothing leaves this computer: the page makes no internet connection at all.</li></ul></div>
+    <div class="card"><h2>Which radio does what</h2><ul class="plain">
+      <li><b>WaveX Mini 1.0 or newer</b>: everything here.</li>
+      <li><b>Old test versions</b> (0.1): channels, VFOs, the basic settings and CHIRP files. For the rest, install 1.0 with the WaveX installer.</li>
+      <li><b>The Baofeng firmware</b>: channels, VFOs and the basic settings.</li></ul>
+      <h3 style="margin-top:14px">Keys on this page</h3><div class="keys"><span><kbd>Ctrl+S</kbd> save a file</span><span><kbd>Ctrl+O</kbd> open one</span><span><kbd>Ctrl+Z</kbd> undo</span><span><kbd>Ctrl+Y</kbd> redo</span><span><kbd>Ctrl+F</kbd> find a channel</span><span><kbd>Delete</kbd> empty a channel</span><span><kbd>Ctrl+D</kbd> duplicate</span><span><kbd>Alt+Up</kbd> move up</span></div></div>
+    <div class="card span2"><h2>When something doesn't work</h2>
+      <div class="trouble">
+        <details><summary>The cable isn't in the browser's list</summary><p>Use Chrome or Edge on a computer (not a phone). Plug the cable into another USB port. Most cables need a driver: CH340 or Prolific (PL2303), from the chip maker's site. Windows' Device Manager shows the cable under Ports (COM and LPT) once the driver is in.</p></details>
+        <details><summary>"The computer wouldn't open that port"</summary><p>Another program has the port: close CHIRP, the Baofeng software, other pages using the cable, and programs that hold serial ports (RGB lighting software such as SignalRGB, 3D printer software). Unplug the cable from the computer, plug it back in, then Connect again.</p></details>
+        <details><summary>"The radio didn't answer"</summary><p>The radio must be on, at its normal screen (WaveX Mini, not update mode), and not transmitting. Push the plug all the way into the radio. Wait three seconds and press Connect or Read again. If the radio shows nothing at all when you press Read, the plug or the cable is the problem, not the radio.</p></details>
+        <details><summary>The cable was unplugged in the middle</summary><p>A read changes nothing on the radio: just read again. If it happened during a write, some blocks may have been written: Connect, Read to see what the radio has, and <b>Kept copies &gt; Undo the last write</b> can put back what it had (that copy was kept before anything was written).</p></details>
+        <details><summary>"The radio refused the write"</summary><p>WaveX doesn't write its memory on a nearly empty battery (a write cut short could spoil it). Charge the radio and write again.</p></details>
+        <details><summary>"The radio changed since you read it"</summary><p>Something on the radio itself changed a channel, a VFO or a setting you also changed here. Write yours anyway, or Read again first (your edits are replaced: save them as a codeplug before).</p></details>
+        <details><summary>What the TX? column means</summary><p>Where WaveX's Ham + GMRS transmit range would transmit: Ham (2 m, 70 cm) or GMRS. "RX in Ham+GMRS" means that setting keeps the channel receive only; GMRS channels 8-14 are always kept receive only by it. The radio decides, not this tool: it is a guide.</p></details>
+      </div>
+    </div>
+    <div class="card span2"><div class="cardhead"><h2>Link log</h2><button class="tbtn" id="logSave">Save</button><button class="tbtn" id="logClear">Clear</button></div><pre class="log" id="log"></pre></div>
+    <div class="card span2"><div class="about"><img src="{{LOGO}}" width="56" height="56" alt="WaveX"><p class="dim small">WaveX Mini CPS {{VERSION}} (build {{BUILD}}) for WaveX Mini on the Baofeng UV-5R Mini. Free software under the GNU GPL, version 3 or later. The screens are WaveX Mini's own code; fonts: Inter, SIL Open Font License. WaveX / wavexradio.com. Not affiliated with Baofeng.</p></div></div>
+  </div>
+</div></section>
+</main>
+</div>
+
+<div class="modal" id="modal" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="dlghead"><h3 id="dlgT"></h3><button class="ibtn" id="dlgX" title="Close (Esc)"><svg class="ic"><use href="#i-x"/></svg></button></div><div class="dlgbody" id="dlgB"></div><div class="dlgfoot" id="dlgF"></div></div></div>
+<div class="pop" id="probPop" hidden></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<input type="file" id="fileIn" hidden>
+<input type="file" id="imgIn" hidden accept="image/*">
+<datalist id="toneList"></datalist>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-radio" viewBox="0 0 24 24"><path d="M9 7V2M7 7h10a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM9 11h6M9 15h.01M12 15h.01M15 15h.01M9 18h.01M12 18h.01M15 18h.01"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+    <symbol id="i-brush" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2-.8-1.600.2-3 2-3H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10zM7.500 11h.01M10 7.500h.01M14.500 7.500h.01"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9h.01"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8.500 9h7v6h-7z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 4h16v5H4zM5 9v11h14V9M10 13h4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.500V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2M6 21h13M9 7h6"/></symbol>
+    <symbol id="i-up2" viewBox="0 0 24 24"><path d="M12 20V9M7 13l5-5 5 5M5 4h14"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5"/></symbol>
+    <symbol id="i-bt" viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4l2.400 5 5.600.7-4.100 3.800 1 5.500-4.900-2.700L7.100 19l1-5.500L4 9.700 9.600 9z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></symbol>
+    <symbol id="i-air" viewBox="0 0 24 24"><path d="M12 13v8M12 11h.01M8.500 14.500a5 5 0 1 1 7 0M5.600 17.400a9 9 0 1 1 12.800 0"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h4l1.500-2h5L16 8h4v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-ins" viewBox="0 0 24 24"><path d="M4 6h16M4 18h16M12 9v6M9 12h6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-dn" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  </defs>
+</svg>
+<script>
+{{JS}}
+</script>
+</body>
+</html>
