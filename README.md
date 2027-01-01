@@ -12,6 +12,7 @@ Install it from your browser. No software to install. You can always go back to 
 ![MCU](https://img.shields.io/badge/MCU-JieLi%20pi32v2-blue)
 ![Radio](https://img.shields.io/badge/only%20for-NRFB%20V0.05%20HW%20V1.7-red)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-green)
+![Views](https://komarev.com/ghpvc/?username=uv32-wavex-wavex-uv5r-mini&label=views&color=8a2be2)
 [![Discord](https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?logo=discord&logoColor=white)](https://wavexradio.com/discord)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-buy%20us%20a%20coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/wavexradio)
 
