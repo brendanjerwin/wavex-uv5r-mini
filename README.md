@@ -18,7 +18,7 @@ Install it from your browser. No software to install. You can always go back to 
 
 **[🌐 wavexradio.com/uv5rmini](https://wavexradio.com/uv5rmini)** · **[⚡ Install it now](https://wavexradio.com/uv5rmini/install)** · **[🛠 Build your radio](https://wavexradio.com/uv5rmini/build)** · **[🧰 WaveX CPS](https://wavexradio.com/uv5rmini/cps/)** · **[📱 Phone page](https://wavexradio.com/uv5rmini/phone/)** · **[📘 Guide](https://wavexradio.com/uv5rmini/guide)** · **[📺 YouTube](https://www.youtube.com/@WaveX-Radio)**
 
-**[🎮 Try it in your browser](https://wavexradio.com/uv5rmini/try)** · **[📖 Features](https://wavexradio.com/uv5rmini/features)** · **[💬 Discord](https://wavexradio.com/discord)** · **[☕ Support](https://ko-fi.com/wavexradio)**
+**[▶ Watch the video tour](https://www.youtube.com/watch?v=vJh_Mp0KTg0)** · **[🎮 Try it in your browser](https://wavexradio.com/uv5rmini/try)** · **[📖 Features](https://wavexradio.com/uv5rmini/features)** · **[💬 Discord](https://wavexradio.com/discord)** · **[☕ Support](https://ko-fi.com/wavexradio)**
 
 <img src="screenshots/banner.png" alt="WaveX Mini screens: home, apps, Text, Scope, FM radio, Zones">
 
