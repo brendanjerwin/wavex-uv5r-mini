@@ -1,0 +1,84 @@
+args --calib --ext build/test_ext.bin
+batt 700
+wait 160
+note Z1 home (both sides on their VFO at the first start); V/M held: the channel menu, Save as channel
+expect scr=main
+key VM 140
+wait 10
+expect scr=zones zpage=menu
+shot zedit-01-menu-vfo
+note Z2 MENU: a new channel from the VFO; EXIT asks; MENU saves it into the first empty slot (9); home on it
+key MENU
+wait 5
+expect zpage=edit
+shot zedit-02-new-channel
+key EXIT
+wait 5
+expect ask=1
+key MENU
+wait 60
+expect scr=main
+shot zedit-03-home-new-channel
+cable EXT:build/zedit_1.bin
+note Z3 the menu again (on channel 9): Edit channel; Receive typed 1 4 6 5 5 #; EXIT asks, MENU saves
+key VM 140
+wait 10
+expect scr=zones zpage=menu
+key MENU
+wait 5
+expect zpage=edit
+key DOWN
+key 1
+key 4
+key 6
+key 5
+key 5
+key #
+shot zedit-04-edited
+key EXIT
+wait 5
+expect ask=1
+key MENU
+wait 60
+expect scr=main
+cable EXT:build/zedit_2.bin
+note Z4 ZONES (MENU, then 6: the first page's sixth app; no app opened yet, so the grid opens on the first page): + New zone, named A, channel 9 ticked, saved
+key MENU
+wait 5
+expect scr=apps page=0
+key 6
+wait 10
+expect scr=zones zpage=zones
+key DOWN
+key MENU
+wait 5
+expect zpage=name
+key 2
+wait 120
+key MENU
+wait 5
+expect zpage=pick
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+key EXIT
+wait 5
+expect ask=2
+key MENU
+wait 60
+expect zpage=zones
+shot zedit-05-zone-made
+note Z5 MENU on the new zone (the list is on it): side A in it, home shows it
+key MENU
+wait 30
+expect scr=main
+shot zedit-06-home-zone
+wait 400
+cable EXT:build/zedit_3.bin
+note END

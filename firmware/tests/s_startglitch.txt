@@ -1,0 +1,19 @@
+args --calib --pins --tones --ext build/test_ext.bin
+note G1 PTT-B reads released for one tick after start, then low for 100 ms (a start-up glitch on PA12): nothing sent
+wait 1
+ptt b 100
+wait 40
+note G2 PTT-A held from power-on, let go for 0.5 s, pressed again: nothing sent (a second released in a row is needed)
+ptt a
+wait 30
+ptt -
+wait 50
+ptt a 300
+wait 40
+note G3 both released for over a second: PTT-B now sends on B (and stops when it is let go)
+wait 110
+ptt b
+wait 40
+ptt -
+wait 20
+note END

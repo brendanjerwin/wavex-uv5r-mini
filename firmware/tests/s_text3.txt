@@ -1,0 +1,43 @@
+args --calib --pins --tones --ext build/test_ext_text.bin
+batt 700
+wait 160
+note Z0 Text set up before (N0CALL, receipts on): Text opens on the conversation on 146.520
+key MENU
+wait 10
+key MENU
+wait 30
+expect scr=text view=thread texts=0
+note Z1 (0.2.0) a text sent where nobody answers (receipts off at the other end, none ever heard here): three tries 1.8-2.7 s apart, no ID in them; then Sent, no receipt, about 9 s after the press; the call sign a minute later (Morse ID: 1 min), a transmission of its own
+key 6
+wait 120
+key 6
+key 6
+key 6
+wait 120
+key MENU
+wait 400
+expect scr=text texts=1 sent=sending
+wait 1200
+expect scr=text texts=1 sent=noreply
+shot text3-18-no-receipt
+wait 16000
+expect scr=text texts=1 sent=noreply txr=listen
+note Z2 another radio's receipt (for someone else) was heard here: the next text gets its eight tries; another one during them: Sent, no receipt; EXIT and UP on home (the frequency left): the ID at once
+fskraw 1020ae41933b3264c88d070e1c3870e0dda753a651a259b279f2f9efc3227e03
+wait 50
+key 4
+wait 120
+key 4
+key 4
+wait 120
+key MENU
+wait 500
+fskraw 1020ae41933b3264c88d070e1c3870e0dda753a651a259b279f2f9efc3227e03
+wait 4200
+expect scr=text texts=2 sent=notconf
+shot text3-19-not-confirmed
+key EXIT
+key EXIT
+key UP
+wait 16000
+note END the DM-32's ways, Delivered inverted and Stopped are s_text4.txt's (a run of their own: the emulator's memory)

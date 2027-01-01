@@ -1,0 +1,60 @@
+args --calib --pins --tones --ext build/test_ext.bin
+note T1 PTT-A held from power-on: must not transmit (start-up gate)
+ptt a
+wait 120
+shot t1-held-at-boot
+ptt -
+wait 110
+note T2 PTT-A on A (146.520, in the plan, LOW power): transmits on A
+ptt a
+wait 25
+shot t2-tx-a
+ptt -
+wait 25
+shot t2b-after
+note T3 PTT-B on B (446.00625, in the plan): transmits on B
+ptt b
+wait 25
+shot t3-tx-b
+ptt -
+wait 25
+note T4 select A, set it to 151.820 (MURS, outside the plan): PTT-A must not transmit
+key AB
+key 1
+key 5
+key 1
+key 8
+key 2
+key 0
+key #
+wait 10
+ptt a
+wait 25
+shot t4-refused
+ptt -
+wait 25
+note T5 a PC starts programming (the hello's first bytes), then PTT-B at once: no transmit while the cable is busy
+cable PROG
+ptt b
+wait 10
+shot t5-cable
+ptt -
+wait 200
+note T6 PTT-B on B, then cable bytes while it sends: the transmission ends
+ptt b
+wait 8
+shot t6-tx
+cable PROG
+wait 8
+shot t6-cable-ended
+ptt -
+wait 20
+note T7 a stray byte as PTT-B is pressed (PTT-B shares the jack's line on a test radio): PTT-B still sends on B, after a steadier press
+wait 120
+cable 00
+ptt b
+wait 40
+shot t7-stray
+ptt -
+wait 20
+note END2

@@ -1,0 +1,47 @@
+args --calib --pins --tones --ext build/test_ext_sig.bin
+batt 700
+wait 160
+note D1 S-meter: a frequency typed there; home shows it
+key MENU
+wait 10
+key *
+wait 15
+key *
+wait 15
+key 2
+wait 30
+expect scr=tools
+key UP
+wait 5
+key UP
+wait 5
+key UP
+wait 5
+key MENU
+wait 30
+expect scr=smeter
+key 1
+key 4
+key 6
+key 7
+key EXIT
+key 9
+key 4
+key MENU
+wait 30
+expect scr=smeter
+shot typed-01-smeter
+key EXIT
+wait 10
+key EXIT
+wait 10
+key EXIT
+wait 10
+expect scr=main freq=14694000
+note D2 the light: dims, goes off; a key brings it back
+wait 1200
+shot typed-02
+key EXIT
+wait 20
+expect scr=main
+note END

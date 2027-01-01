@@ -1,0 +1,44 @@
+args --calib --pins --ext build/test_ext.bin
+batt 720
+wait 200
+shot 10-main
+note frequency entry 145.500 on A
+key 1
+key 4
+key 5
+shot 11-entry
+key 5
+key 0
+key 0
+key #
+wait 5
+shot 12-after-entry
+note V/M: side A to channels
+key VM
+wait 5
+shot 13-ch-mode
+key DOWN
+wait 5
+shot 14-ch-next
+note A/B
+key AB
+wait 5
+shot 15-side-b
+note receive a signal on B
+rx 1
+wait 40
+shot 16-rx-open
+rx 0
+wait 60
+shot 17-rx-closed
+note PTT-B on B (calib faked): 146.52 is A, 446.00625 B: 446 is in the 430-450 plan
+ptt b 400
+wait 20
+shot 18-tx-b
+wait 60
+shot 19-after-tx
+note PTT-A on A while A is on a channel
+ptt a 300
+wait 20
+shot 20-tx-a
+wait 60

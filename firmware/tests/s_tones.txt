@@ -1,0 +1,78 @@
+args --calib --pins --tones --ext build/test_ext_sig.bin
+batt 700
+wait 160
+note T1 side A onto a channel, Settings > Channel > CTCSS (0.1.7: it changes the channel, it set the VFO's)
+key VM
+wait 40
+shot tones-01-channel
+cable EXT:build/tones_ext_before.bin
+wait 10
+key MENU
+wait 10
+key #
+wait 20
+expect scr=settings
+key MENU
+wait 20
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+wait 20
+shot tones-02-page
+note T2 Receive: up until 100.0 is not needed, three steps; the chip gets the tone at once
+key DOWN
+key MENU
+wait 5
+key UP
+key UP
+key UP
+key MENU
+wait 30
+shot tones-03-set
+note T3 a signal without the tone (the emulator's chip never hears one): shut, and the page says so
+rx 1
+rssi 200
+wait 60
+shot tones-04-wrong
+rx 0
+wait 200
+note T4 saved in the channel a moment after
+cable EXT:build/tones_ext_after.bin
+wait 10
+key EXIT
+key EXIT
+key EXIT
+key EXIT
+wait 20
+expect scr=main
+note T5 on home: the same signal on the channel doesn't open the speaker
+rx 1
+wait 80
+shot tones-05-home
+rx 0
+wait 60
+note T6 side B on the same frequency without a tone: dual watch doesn't let the signal in through it (0.1.7)
+key AB
+wait 40
+key 1
+key 4
+key 6
+key 5
+key 2
+key 0
+key 0
+wait 60
+shot tones-06-b-same
+key AB
+wait 60
+rx 1
+wait 250
+shot tones-07-same-freq
+rx 0
+note END

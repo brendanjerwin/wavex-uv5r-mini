@@ -1,0 +1,46 @@
+args --calib --pins --tones --ext build/test_ext_text.bin
+batt 700
+wait 160
+note Z0 Text set up before (N0CALL, receipts on): Text opens on the conversation on 146.520
+key MENU
+wait 10
+key MENU
+wait 30
+expect scr=text view=thread texts=0
+note Z4 OK? sent; 4D's receipt comes inverted: Delivered at the first try; no ID yet (0.2.0)
+key 6
+key 6
+key 6
+wait 120
+key 5
+key 5
+wait 120
+key MENU
+wait 150
+fskway 1 fskreply 4D
+wait 120
+expect scr=text texts=1 sent=delivered
+shot text3-21-delivered-inverted
+wait 800
+note Z3 a text from 4D sent the DM-32's other ways (byte pairs swapped and inverted): shown; its receipt goes out as the chip sends it (no ID)
+fskway 3 fskmsg 4D 24 FROM A DM32 BOTH WAYS
+wait 300
+expect scr=text texts=2
+shot text3-20-dm32-ways
+note Z5 a text, EXIT after its first try: Stopped (the next EXIT leaves)
+key 7
+wait 120
+key MENU
+wait 120
+key EXIT
+wait 30
+expect scr=text texts=3 sent=stopped
+shot text3-22-stopped
+wait 300
+note Z6 (0.2.0) EXIT, EXIT, UP: the frequency left: the one ID of this chat
+key EXIT
+key EXIT
+key UP
+wait 1000
+note END
+wait 405

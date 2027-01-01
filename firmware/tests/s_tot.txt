@@ -1,0 +1,11 @@
+args --calib --pins --tones --ext build/test_ext_tot.bin
+wait 150
+note T1 PTT-A held for 26 s with the TX time-out at 15 s (stock byte 0x05 = 1): it must end at 15 s and not start again while held
+ptt a
+wait 2600
+note T2 let go, then pressed again: sends again
+ptt -
+wait 20
+ptt a 500
+wait 70
+note END

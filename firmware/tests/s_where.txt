@@ -1,0 +1,50 @@
+args --calib --pins --tones --ext build/test_ext_air.bin
+batt 700
+wait 160
+note W1 the Position app from the grid (its last page, the sixth tile): nothing is sent
+key MENU
+wait 10
+key *
+wait 10
+key 6
+wait 20
+expect scr=where
+shot air-07-position
+note W2 Send in a text: the position in TEXT's line, still nothing sent
+key MENU
+wait 30
+expect scr=text texts=0
+shot air-08-position-in-text
+wait 200
+note W3 MENU there: one text, POS 41.71000,-72.73000, up to three tries
+key MENU
+wait 150
+expect scr=text texts=1 sent=sending
+fskreply 4D
+wait 120
+expect sent=delivered
+note W4 a position heard: MENU on it: how far and which way, the code for a phone, back to TEXT; nothing sent
+fskmsg 4D 41 POS 41.80000,-72.60000
+wait 200
+key UP
+key MENU
+wait 20
+shot air-09-heard-text
+key MENU
+wait 30
+expect scr=where
+shot air-10-heard-position
+key MENU
+wait 30
+shot air-11-phone-code
+key EXIT
+key EXIT
+wait 30
+expect scr=text
+note W5 home, scanning started with the ID still owed: the ID first, on 146.520
+key EXIT
+key EXIT
+wait 20
+expect scr=main
+key # 140
+wait 1200

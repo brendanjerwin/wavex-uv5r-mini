@@ -1,0 +1,95 @@
+args --calib --pins --tones --ext build/test_ext_text.bin
+batt 700
+wait 160
+note Y1 Text set up before (N0CALL, receipts on, the question answered): Text opens on the conversation; a text from 4D: its receipt goes out, without the call sign (0.2.0: one ID ends the chat)
+key MENU
+wait 10
+key MENU
+wait 30
+expect scr=text view=thread texts=0
+fskmsg 4D 31 FIRST SINCE POWER ON
+wait 900
+expect scr=text texts=1
+shot text2-01-receipt-id
+note Y2 dual watch off; Background on (Settings, Text); home: a text from 4D shows as a banner and, receipts on, its receipt goes out from home (no ID)
+key EXIT
+wait 30
+expect scr=apps
+key EXIT
+wait 30
+expect scr=main
+key AB 140
+wait 20
+key MENU
+wait 10
+key #
+wait 20
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+wait 20
+key DOWN
+key DOWN
+key MENU
+wait 20
+shot text2-15-background-on
+key EXIT
+key EXIT
+wait 10
+key EXIT
+wait 30
+expect scr=main
+fskmsg 4D 23 ARE YOU ON CHANNEL 2?
+wait 200
+expect scr=main
+shot text2-16-banner
+note Y3 MENU with the banner up: TEXT, the text read
+key MENU
+wait 30
+expect scr=text texts=2 unread=0
+shot text2-17-read
+note Y4 typed Q, the programming hello on the cable, MENU at once: refused (cable busy), nothing sent
+key 7
+key 7
+wait 120
+cable PROG
+key MENU
+wait 30
+expect scr=text texts=2
+key *
+wait 150
+note Y5 Background off; home: a text is not listened to (nothing shown, no receipt; receipts are still on)
+key EXIT
+wait 10
+key #
+wait 20
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+wait 20
+key DOWN
+key DOWN
+key MENU
+wait 20
+key EXIT
+key EXIT
+wait 10
+key EXIT
+wait 30
+expect scr=main
+fskmsg 4D 25 HELLO AGAIN
+wait 200
+expect scr=main
+shot text2-23-home-not-heard
+note Y6 (0.2.0) the chat has been quiet for a minute (Morse ID, 1 min): the closing ID, from home
+wait 8600
+cable EXT:build/text_ext_after.bin
+wait 5

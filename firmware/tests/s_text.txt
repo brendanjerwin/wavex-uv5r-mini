@@ -1,0 +1,144 @@
+args --calib --pins --tones --ext build/test_ext.bin
+batt 700
+wait 160
+note X1 Text from the grid: the first opening asks about receipts, No chosen; MENU keeps them off; listening, nothing sent; no call sign yet, so it says it can't send on 2 m
+key MENU
+wait 10
+key MENU
+wait 30
+expect scr=text view=ask texts=0
+shot text-00-ask-receipts
+key MENU
+wait 30
+expect scr=text view=thread texts=0 sent=none txr=listen
+shot text-01-empty
+note X2 typed HI, MENU: refused (no call sign), nothing sent; the call sign editor opens
+key 4
+key 4
+wait 120
+key 4
+key 4
+key 4
+wait 120
+shot text-02-typed
+key MENU
+wait 30
+expect scr=edit
+shot text-03-call-editor
+note X3 the made-up call N0CALL typed and saved: back in TEXT, the draft still there, nothing sent
+key 6
+key 6
+wait 120
+key 0
+key 0
+wait 120
+key 2
+key 2
+key 2
+wait 120
+key 2
+wait 120
+key 5
+key 5
+key 5
+wait 120
+key 5
+key 5
+key 5
+wait 120
+shot text-04-call-typed
+key MENU
+wait 30
+expect scr=text texts=0 sent=none
+note X4 MENU sends HI: one transmission on 146.520 (A's VFO), the packet at once, no ID in it (0.2.0: one ID ends the chat)
+key MENU
+wait 40
+shot text-05-sending
+wait 150
+expect scr=text texts=1 sent=sending
+note X5 the receipt from radio 4D: Delivered; (0.2.0) no ID yet: the chat may go on
+fskreply 4D
+wait 120
+expect scr=text texts=1 sent=delivered
+shot text-06-delivered
+wait 800
+expect scr=text texts=1 sent=delivered txr=listen
+note X6 a two-part text from 4D: shown; receipts are off (No at the first opening), so nothing is sent
+fskmsg 4D 21 MEET AT THE NORTH TRAILHEAD AT 5:30, BRING WATER
+wait 300
+expect scr=text texts=2 sent=delivered
+shot text-07-heard
+note X7 receipts on (Settings, Text); back in TEXT a text from 4D: the receipt goes out, with its report, without the ID
+key EXIT
+wait 20
+expect scr=apps
+key #
+wait 20
+expect scr=settings
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+wait 20
+shot text-08-settings
+key DOWN
+key MENU
+wait 20
+shot text-09-receipts-on
+key EXIT
+key EXIT
+wait 10
+key 1
+wait 30
+expect scr=text view=thread
+fskmsg 4D 22 OK SEE YOU THERE
+wait 400
+expect scr=text texts=3
+shot text-10-replied
+note X8 the quick texts: MENU on an empty line, DOWN, MENU puts NO in the line; * and # delete it; nothing sent
+key MENU
+wait 15
+expect scr=text view=pick
+key DOWN
+key DOWN
+shot text-11-quick
+key MENU
+wait 15
+expect scr=text view=thread
+shot text-12-quick-in-line
+key *
+key #
+wait 10
+note X8b UP picks the newest text, UP the one before; MENU shows it whole (from 4D, the level heard); EXIT, DOWN back to the line; nothing sent
+key UP
+wait 10
+expect scr=text view=browse
+key UP
+wait 10
+shot text-12b-browse
+key MENU
+wait 15
+expect scr=text view=msg
+shot text-12c-message
+key EXIT
+wait 10
+expect scr=text view=browse
+key DOWN
+key DOWN
+wait 10
+expect scr=text view=thread
+note END the settings kept (home); GMRS, one try and the 30 s, is s_gmrs.txt's
+key EXIT
+wait 10
+key EXIT
+wait 30
+note X9 (0.2.0) home, UP: the frequency is left with the ID owed: back there for DE N0CALL, then on the new one
+key UP
+wait 1000
+expect scr=main freq=14652500
+shot text-13-id-after-leaving
+cable EXT:build/text_ext_after.bin
+wait 255

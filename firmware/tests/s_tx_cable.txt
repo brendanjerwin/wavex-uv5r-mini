@@ -1,0 +1,12 @@
+args --calib --pins --tones --ext build/test_ext.bin
+wait 150
+note T6 PTT-B on B, then cable bytes while it sends: the transmission ends
+ptt b
+wait 10
+shot t6-tx
+cable PROG
+wait 10
+shot t6-ended
+ptt -
+wait 20
+note END

@@ -1,0 +1,15 @@
+args --calib --pins --ext build/test_ext_wrap.bin
+batt 720
+wait 200
+expect scr=range
+key MENU
+wait 20
+expect scr=main
+note W1 VFO A 19.995 MHz, shift -, offset 20.000 MHz (stock's VFO log: the offset is more than the frequency): PTT A 300 ms sends nothing (0.1 keyed the UHF PA on 42,949.66 MHz; 0.1.1: receive only)
+ptt a 300
+wait 40
+ptt -
+wait 30
+expect scr=main
+shot w1
+note END
