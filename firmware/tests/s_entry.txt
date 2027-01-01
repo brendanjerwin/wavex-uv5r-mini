@@ -1,0 +1,96 @@
+args --calib --pins --ext build/test_ext.bin
+batt 720
+wait 200
+expect scr=main side=a freq=14652000 entry=0
+note E1 VFO A: 4 6 2 5 6 2 5: done at the seventh digit, 462.5625 (GMRS 1); no entry left open
+key 4
+key 6
+key 2
+key 5
+key 6
+key 2
+expect scr=main entry=6
+shot e1-six-typed
+key 5
+wait 10
+expect scr=main entry=0 freq=46256250
+shot e1-done
+note E2 4 6 2 5 6 2 then #: 462.5625 (the 5 / 6.25 kHz snap)
+key 4
+key 6
+key 2
+key 5
+key 6
+key 2
+key #
+wait 10
+expect scr=main entry=0 freq=46256250
+note E3 1 4 6 5 2 0 then MENU: 146.5200, home stays (MENU ends the entry, it doesn't open the apps)
+key 1
+key 4
+key 6
+key 5
+key 2
+key 0
+key MENU
+wait 10
+expect scr=main entry=0 freq=14652000
+note E4 1 4 6 5 2 0 0: 146.5200
+key 4
+key 4
+key 6
+key #
+wait 10
+expect scr=main entry=0 freq=44600000
+key 1
+key 4
+key 6
+key 5
+key 2
+key 0
+key 0
+wait 10
+expect scr=main entry=0 freq=14652000
+note E5 seven digits kept as typed: 1 4 6 5 2 2 5 is 146.5225 (a 2.5 kHz point); 4 4 6 0 0 6 2 is 446.00625 (6.25 kHz within 50 Hz)
+key 1
+key 4
+key 6
+key 5
+key 2
+key 2
+key 5
+wait 10
+expect scr=main entry=0 freq=14652250
+key 4
+key 4
+key 6
+key 0
+key 0
+key 6
+key 2
+wait 10
+expect scr=main entry=0 freq=44600625
+note E6 EXIT deletes: 1 4 6 typed, EXIT EXIT EXIT: one digit each, then the entry is closed; the frequency stays
+key 1
+key 4
+key 6
+expect scr=main entry=3
+key EXIT
+expect scr=main entry=2
+shot e6-deleted-one
+key EXIT
+expect scr=main entry=1
+key EXIT
+expect scr=main entry=0 freq=44600625
+note E7 seven digits out of range (700.0000 MHz): refused, the frequency stays
+key 7
+key 0
+key 0
+key 0
+key 0
+key 0
+key 0
+wait 10
+expect scr=main entry=0 freq=44600625
+shot e7-out-of-range
+note END

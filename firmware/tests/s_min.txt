@@ -1,0 +1,15 @@
+args --calib --pins --tones --ext build/test_ext_min.bin
+batt 700
+wait 200
+shot m1
+key AB
+wait 60
+shot m2
+key VM
+wait 60
+shot m3
+rx 1
+rssi 170
+wait 60
+shot m4
+expect scr=main

@@ -1,0 +1,23 @@
+args --calib --pins --tones --ext build/test_ext.bin
+batt 700
+wait 170
+note S1 A shown; PTT-B: B comes up and sends on B only
+shot s1-a-before
+ptt b 400
+wait 80
+shot s1-b-shown
+note S2 A/B: A comes up and nothing is sent
+key AB
+wait 30
+shot s2-a-shown
+note S3 dual watch on: a signal on B's frequency only while A is shown: the island lights green; nothing sent
+rx 44600625
+wait 160
+shot s3-island-lit
+rx 0
+wait 80
+note S4 PTT-A: A sends, A stays up
+ptt a 400
+wait 80
+shot s4-a-shown
+note END

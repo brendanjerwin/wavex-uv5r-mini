@@ -1,0 +1,81 @@
+args --calib --pins --tones --ext build/test_ext_keys.bin
+batt 700
+wait 160
+note K1 PTT B as a key: DOCTOR, again: back; it never sends
+expect scr=main
+ptt b 600
+wait 100
+expect scr=doctor
+shot keys-01-doctor
+ptt b 600
+wait 100
+expect scr=main
+note K2 PTT A sends on A as always
+ptt a 600
+wait 100
+note K3 * pressed: reverse has nothing to do on simplex; * held locks; PTT B, the side key and # do nothing; the light works; * held unlocks
+key *
+wait 5
+shot keys-02-no-offset
+key * 90
+wait 5
+shot keys-03-locked
+ptt b 600
+key =
+key #
+expect scr=main
+key * 90
+wait 10
+note K4 # the emergency card, EXIT home
+key #
+wait 10
+expect scr=sos
+key EXIT
+expect scr=main
+note K5 the light key held: CAN'T TALK?; a radio on 146.940 with 103.5 Hz; MENU matches the VFO; nothing sent
+key LAMP 90
+wait 10
+expect scr=match
+rx 14694000
+ctcss 1035
+wait 500
+shot keys-04-match
+key MENU
+wait 20
+expect scr=main freq=14694000
+rx 0
+ctcss 0
+shot keys-05-matched
+note K6 the side key: the scan (smart scan on), and off; # held (as it comes): the scan too
+key VM
+wait 10
+key =
+wait 60
+key =
+wait 10
+shot keys-06-scan-off
+key # 90
+wait 30
+shot keys-07-scanning
+rx 46256250
+wait 600
+shot keys-08-found
+rx 0
+key EXIT
+wait 10
+note K7 V/M held: the channel menu
+key VM 90
+wait 10
+expect scr=zones zpage=menu
+key EXIT
+wait 10
+expect scr=main
+note K8 digits, then # enters them
+key 1
+key 4
+key 6
+key EXIT
+key EXIT
+key EXIT
+expect entry=0
+note END

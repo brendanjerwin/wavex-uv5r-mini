@@ -1,0 +1,177 @@
+args --calib --ext build/test_ext.bin
+batt 700
+wait 160
+note N1 home
+expect scr=main
+note N2 MENU: the grid, the first app chosen
+key MENU
+wait 10
+expect scr=apps app=0 page=0
+shot nav-01-grid
+note N3 DOWN five times: along the page to Zones
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+expect scr=apps app=5 page=0
+note N4 DOWN: off the page into the dock (Channels)
+key DOWN
+wait 5
+expect scr=apps app=24 page=0
+shot nav-02-dock
+note N5 DOWN three times: along the dock to Settings
+key DOWN
+key DOWN
+key DOWN
+expect scr=apps app=27 page=0
+note N6 DOWN: past the dock onto page 2 (Lists)
+key DOWN
+wait 15
+expect scr=apps app=6 page=1
+shot nav-03-page2
+note N7 UP: back into the dock (Settings), page 1 shown again
+key UP
+wait 15
+expect scr=apps app=27 page=0
+note N8 UP four times: back through the dock to Zones
+key UP
+key UP
+key UP
+key UP
+expect scr=apps app=5 page=0
+note N9 UP six times: to Text, then round to the dock after the last page (0.1.2: page 5, the radio's own apps)
+key UP
+key UP
+key UP
+key UP
+key UP
+expect scr=apps app=0 page=0
+key UP
+wait 15
+expect scr=apps app=27 page=3
+note N10 UP four times: through the dock to the last page's last app (Position)
+key UP
+key UP
+key UP
+key UP
+expect scr=apps app=23 page=3
+note N11 DOWN from the last app: the dock
+key DOWN
+expect scr=apps app=24 page=3
+note N12 0: the next page (round to page 1), its first app
+key 0
+wait 15
+expect scr=apps app=0 page=0
+note N13 0 again: page 2
+key 0
+wait 15
+expect scr=apps app=6 page=1
+note N14 star: the page before
+key *
+wait 15
+expect scr=apps app=0 page=0
+note N15 a digit opens the tile in that place: 3 = Scope
+key 3
+wait 10
+expect scr=scope
+shot nav-04-scope
+note N16 EXIT: back to the grid, Scope still chosen
+key EXIT
+wait 10
+expect scr=apps app=2 page=0
+note N17 a dock key: 9 = Radio (home)
+key 9
+wait 10
+expect scr=main
+note N18 MENU again: the grid remembers the last one opened (Radio); MENU opens it
+key MENU
+wait 5
+expect scr=apps app=26 page=0
+key MENU
+wait 5
+expect scr=main
+note N19 hash: Settings (the dock's last); MENU a category; EXIT back a level, EXIT to the grid
+key MENU
+wait 5
+key #
+wait 10
+expect scr=settings
+shot nav-05-settings
+key MENU
+wait 10
+shot nav-06-settings-channel
+key EXIT
+wait 5
+expect scr=settings
+key EXIT
+wait 5
+expect scr=apps app=27
+note N20 EXIT on the grid: home
+key EXIT
+wait 5
+expect scr=main
+note N21 PTT in the grid: nothing sent, the grid as it was (MENU: Settings still chosen; DOWN: page 2)
+key MENU
+wait 5
+expect scr=apps app=27 page=0
+key DOWN
+wait 15
+expect scr=apps app=6 page=1
+ptt a 600
+wait 80
+expect scr=apps app=6 page=1
+ptt b 600
+wait 80
+expect scr=apps app=6 page=1
+note N22 PTT in Settings: nothing sent, still there
+key #
+wait 5
+ptt a 600
+wait 80
+expect scr=settings
+key EXIT
+wait 5
+key EXIT
+wait 5
+note N23 PTT in an app (Battery: * twice from page 2 to the last page, then 3): nothing sent
+key MENU
+wait 5
+expect scr=apps app=27 page=1
+key *
+wait 15
+key *
+wait 15
+key *
+wait 15
+expect scr=apps page=2
+key 2
+wait 30
+expect scr=tools
+key DOWN
+wait 5
+key DOWN
+wait 5
+key DOWN
+wait 5
+key DOWN
+wait 5
+key MENU
+wait 10
+expect scr=battery
+ptt b 600
+wait 80
+expect scr=battery
+key EXIT
+wait 5
+key EXIT
+wait 5
+key EXIT
+wait 5
+note N24 home: PTT A sends on A as before
+expect scr=main
+ptt a 600
+wait 80
+expect scr=main side=a
+wait 150
+note END

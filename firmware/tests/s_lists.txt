@@ -1,0 +1,82 @@
+args --calib --ext build/test_ext.bin
+batt 700
+wait 160
+note L1 LISTS (the grid's second page, the first tile): Marine (5), 1 6 is channel 16; MENU: VFO A on 156.800; PTT A: nothing sent
+key MENU
+wait 10
+key 0
+wait 15
+expect scr=apps page=1
+key 3
+wait 20
+expect scr=lists
+shot lists-01
+key 5
+wait 10
+key 1
+key 6
+wait 10
+shot lists-02-marine-16
+key MENU
+wait 20
+expect scr=main freq=15680000
+shot lists-03-home-marine-16
+ptt a 600
+wait 80
+expect scr=main freq=15680000
+note L2 Space, the ISS's 145.800 (receive only): PTT A sends nothing, although 145.800 is in the 2 m band where the gate lets it send
+key MENU
+wait 10
+key MENU
+wait 20
+expect scr=lists
+key EXIT
+wait 10
+key 7
+wait 10
+key MENU
+wait 20
+expect scr=main freq=14580000
+shot lists-04-home-iss
+ptt a 600
+wait 80
+expect scr=main freq=14580000
+note L3 UP: a step off it (145.8125): the VFO is itself again, and PTT A sends there (2 m)
+key UP
+wait 20
+expect scr=main freq=14581250
+ptt a 600
+wait 80
+note L4 CB 19 (Lists, back to the lists, 8, 1 9, MENU): 27.185 in AM, receive only; PTT A: nothing sent
+key MENU
+wait 10
+key MENU
+wait 20
+expect scr=lists
+key EXIT
+wait 10
+key 8
+wait 10
+key 1
+key 9
+wait 10
+key MENU
+wait 20
+expect scr=main freq=2718500
+shot lists-05-home-cb-19
+ptt a 600
+wait 80
+note L5 146.520 typed on home: PTT A sends on A as always
+key 1
+key 4
+key 6
+key 5
+key 2
+key 0
+key #
+wait 20
+expect scr=main freq=14652000
+ptt a 600
+wait 80
+wait 100
+note END

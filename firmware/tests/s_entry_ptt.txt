@@ -1,0 +1,74 @@
+args --calib --pins --ext build/test_ext_full.bin
+batt 720
+wait 200
+expect scr=main side=a freq=14652000 entry=0
+note P1 type 1 4 6 5 5 0 0 (146.550, entered at the seventh digit); PTT A 300 ms sends on 146.550
+key 1
+key 4
+key 6
+key 5
+key 5
+key 0
+key 0
+wait 10
+expect scr=main freq=14655000 entry=0
+ptt a 300
+wait 40
+ptt -
+wait 30
+note P2 type 1 4 6 5 2 0 (six digits, not entered) and PTT A 1.5 s: nothing sent (the side is still on 146.550), the note asks for # or MENU, the digits stay
+key 1
+key 4
+key 6
+key 5
+key 2
+key 0
+wait 10
+expect scr=main entry=6 freq=14655000
+ptt a 1500
+wait 60
+shot p2-ptt-with-entry-open
+wait 120
+ptt -
+wait 30
+expect scr=main entry=6 freq=14655000 side=a
+note P3 the same with PTT-B: nothing sent, and the entry stays on A
+ptt b 600
+wait 60
+ptt -
+wait 30
+expect scr=main entry=6 side=a freq=14655000
+note P4 # enters 146.520; PTT A 300 ms sends on 146.520
+key #
+wait 10
+expect scr=main entry=0 freq=14652000
+ptt a 300
+wait 40
+ptt -
+wait 30
+note F1 TX range Full (factory limits 136-174 / 400-520 in the test flash): A to 151.820 (seven digits); then 1 4 6 5 2 0 typed (no # or MENU) and PTT A 1 s: nothing (before the fix it sent on 151.820 under the typed digits)
+key 1
+key 5
+key 1
+key 8
+key 2
+key 0
+key 0
+wait 10
+expect scr=main freq=15182000 entry=0
+key 1
+key 4
+key 6
+key 5
+key 2
+key 0
+wait 10
+expect scr=main entry=6 freq=15182000
+ptt a 1000
+wait 50
+shot f1-ptt-with-entry-open
+wait 80
+ptt -
+wait 30
+expect scr=main entry=6 freq=15182000
+note END

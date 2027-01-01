@@ -1,0 +1,1 @@
+src/wavex/apps3.c src/wavex/games.c src/wavex/tetris.c src/wavex/g2048.c src/wavex/keep.c src/open/app/scratch.c src/wavex/counter.c src/wavex/fcount.c src/wavex/lists.c src/wavex/clockw.c src/wavex/clock.c src/wavex/snd.c src/wavex/fox.c

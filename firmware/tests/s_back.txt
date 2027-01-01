@@ -1,0 +1,43 @@
+args --calib --pins --tones --ext build/test_ext_zones.bin
+batt 700
+wait 160
+note B1 the side key is Next zone, held Signal graph (0.2.1): LOCAL, GMRS, all channels
+expect scr=main
+key = 5
+wait 80
+expect scr=main freq=14652000
+shot back-01-local
+key = 5
+wait 80
+expect scr=main freq=46256250
+shot back-02-gmrs
+key = 5
+wait 80
+shot back-03-all
+key = 90
+wait 80
+expect scr=signal
+shot back-04-signal
+key EXIT
+wait 10
+note B2 Settings, the last row (About) opened, EXIT, MENU: the same one again
+key MENU
+wait 10
+expect scr=apps
+shot back-05-apps
+key #
+wait 40
+shot back-06-settings
+key UP
+wait 40
+shot back-07-row
+key MENU
+wait 80
+expect scr=about
+shot back-08-opened
+key EXIT
+wait 80
+shot back-09-back
+key MENU
+wait 80
+expect scr=about

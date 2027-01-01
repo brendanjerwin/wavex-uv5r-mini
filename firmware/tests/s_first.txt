@@ -1,0 +1,30 @@
+args --calib --pins --tones --ext build/test_ext_first.bin
+batt 720
+wait 200
+note F1 the first start of 0.1.1 (no TX range kept: a new install, an update from 0.1, settings reset): the TX range screen comes up, Full preselected in the tests; PTT A 300 ms there sends nothing
+expect scr=range
+shot first-01-range
+ptt a 300
+wait 40
+ptt -
+wait 30
+expect scr=range
+note F2 EXIT does nothing there (a range must be chosen); DOWN, UP: still nothing sent
+key EXIT
+wait 10
+expect scr=range
+key DOWN
+wait 10
+key UP
+wait 10
+expect scr=range
+note F3 MENU keeps Full and goes home; PTT A 300 ms sends on 146.520 (A, at Low: the first start's rule)
+key MENU
+wait 20
+expect scr=main side=a freq=14652000
+shot first-02-home
+ptt a 300
+wait 40
+ptt -
+wait 30
+note END

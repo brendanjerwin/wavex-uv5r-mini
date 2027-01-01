@@ -1,0 +1,45 @@
+args --calib --pins --tones --ext build/test_ext_tot.bin
+batt 720
+wait 200
+note J1 Roger off (the default): PTT-A 300 ms on 146.520: no tone, it unkeys when let go
+ptt a 300
+wait 50
+ptt -
+wait 40
+note J2 Settings, Transmit, Roger on; PTT-A 300 ms: the beep (1200 then 1600 Hz) inside the same transmission, then it unkeys
+key MENU
+wait 10
+key #
+wait 20
+expect scr=settings
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+wait 20
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+wait 10
+shot j2-roger-on
+key EXIT
+key EXIT
+wait 10
+key EXIT
+wait 20
+expect scr=main
+ptt a 300
+wait 60
+ptt -
+wait 40
+note J3 Roger on, PTT-A held 16 s with the time-out at 15 s: it ends at 15 s with no beep
+ptt a 16000
+wait 2400
+ptt -
+wait 40
+note END

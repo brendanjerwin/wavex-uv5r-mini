@@ -1,0 +1,27 @@
+args --calib --pins --tones --ext build/test_ext_gmrs.bin
+batt 700
+wait 160
+note M4a Text set up before (N0CALL, receipts on, GMRS send On, the question answered): side A to FRS 1 (462.5625, channel 003), TEXT opens on the conversation
+key VM
+wait 10
+key 0
+key 0
+key 3
+wait 20
+key MENU
+wait 10
+key 1
+wait 30
+expect scr=text view=thread texts=0 sent=none
+note M4 a text from 4D on GMRS 1 soon after power-on: shown, its receipt goes out (no 30 s wait since 0.1.2e)
+fskmsg 4D 31 HELLO GMRS
+wait 300
+expect scr=text texts=1
+note M5 more than 30 s after power-on: a text from 4D: its receipt goes out, one packet, no ID, keyed at most 1 s
+wait 2600
+fskmsg 4D 32 STILL THERE
+wait 300
+expect scr=text texts=2
+shot gmrs-05-receipt-sent
+wait 600
+note END

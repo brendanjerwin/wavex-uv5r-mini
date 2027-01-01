@@ -1,0 +1,64 @@
+args --calib --pins --tones --ext build/test_ext_bcl.bin
+wait 150
+note B1 busy lock on; a signal on A's frequency only, the receiver on A; PTT-B (B quiet): sends on B
+rx 14652000
+wait 30
+ptt b 300
+wait 50
+rx 0
+wait 20
+note B2 the receiver back on A (A/B); a signal on B's frequency only; PTT-B: B's channel is busy, nothing sent
+key AB
+wait 20
+rx 44600625
+wait 20
+ptt b 300
+wait 50
+rx 0
+wait 20
+note B3 B quiet again: PTT-B sends
+ptt b 300
+wait 50
+note B4 TEXT honours busy lock (0.1.1 review S5): A to 151.820 (TX range Full, the factory limits in this test flash: no call sign asked for there), Text; a signal on 151.820 (put 550 Hz low, where TEXT's receiver listens: the emulator's signal is heard only on the exact frequency): A typed, MENU: refused (Channel busy), nothing sent
+key AB
+wait 20
+key 1
+key 5
+key 1
+key 8
+key 2
+key 0
+key 0
+wait 20
+expect scr=main side=a freq=15182000
+key MENU
+wait 10
+key 1
+wait 30
+expect scr=text view=ask texts=0
+key MENU
+wait 20
+expect scr=text view=thread texts=0
+rx 15181945
+wait 40
+key 2
+wait 120
+key MENU
+wait 60
+expect scr=text texts=0 sent=none
+shot bcl-text-busy
+note B5 quiet again: MENU sends A, its first try (one packet)
+rx 0
+wait 40
+key MENU
+wait 60
+expect scr=text texts=1
+note B6 a signal on 151.820 for 6 s while the text waits for its receipt: its retries are held (0.1.1 before the review sent one anyway after 2 s; 0.2: held at most until a minute after the press, then Channel busy), nothing sent. The signal is heard wherever the receiver listens (rx 1): while it waits for a receipt TEXT moves its receiver a few hundred Hz per try (txt.c s_search), which a real signal on the channel covers but the emulator's one-frequency signal would not; B5 ends before the earliest retry (1.8 s after the first)
+rx 1
+wait 600
+note B7 quiet again: the retries go on (a receipt never comes); EXIT stops them
+rx 0
+wait 400
+key EXIT
+wait 30
+note END

@@ -1,0 +1,8 @@
+args --calib --ext build/test_ext.bin
+batt 580
+wait 300
+note L1 a low battery (6.3 V, 13 %, above the 6.0 V empty line): the battery red; side B up for its 6.25 kHz digits
+key AB
+wait 60
+shot 18-home-low-battery-6k25
+note END

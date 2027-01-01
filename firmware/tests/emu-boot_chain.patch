@@ -1,0 +1,254 @@
+--- a/emu/boot_chain.py
++++ b/emu/boot_chain.py
+@@ -77,7 +77,7 @@
+     nor[APP:APP + n] = crypt(APP, bytes(xip[:n]))
+     nor[APP + n:APP_END] = b'\xFF' * (APP_END - APP - n)          # the rest is erased, as stored
+     xip[n:] = crypt(APP + n, bytes(nor[APP + n:APP_END]))
+-    old = P.system_of(image)
++    old = P.system_of(image) if image[0x01E06000 - 0x01E00100:][:4] == b'OUS1' else None   # WaveX copy: a broken header runs too
+     want = old
+     if a.patch:
+         new = bytearray(old)
+@@ -159,7 +159,7 @@
+ 
+     def ram(c):
+         s = state['sym']
+-        if c.pc in (s['FLASH_Read'], s['FLASH_Erase4K'], s['FLASH_Program']):
++        if c.pc in (s.get('FLASH_Read'), s.get('FLASH_Erase4K'), s.get('FLASH_Program')):   # WaveX Mini: none in its system
+             flash(c)
+         elif c.pc == s.get('FLASH_DropCache'):
+             drop(cpu.R[0], cpu.R[1])
+@@ -200,11 +200,33 @@
+             if n in s:
+                 m.observe[s[n]] = lambda c: ret(c.R[0])
+     clock = [0]                                  # every look at the clock: a millisecond later
++    shot_at = {int(x) for x in os.environ.get('WX_SHOT_AT', '').split(',') if x.strip()}   # WaveX copy: LCD at these ms
+ 
+     def ms(c):
+         clock[0] += 1
++        if clock[0] in shot_at and getattr(m, 'lcd', None) is not None:
++            px = b''.join(struct.pack('>128H', *m.lcd.ram[y][32:160]) for y in range(128))
++            print('#lcd %d %s' % (clock[0], px.hex()), flush=True)
+         ret(clock[0])
+     m.observe[sysm['SYSTEM_Ms']] = ms
++    if os.environ.get('WX_PROF') and 'gfx_present' in sysm:   # WaveX copy: instructions to draw a frame and to send it
++        prof = {'start': None}
++
++        def prof_clip(c):
++            if prof['start'] is None:
++                prof['start'] = cpu.steps
++
++        def prof_present(c):
++            back, t0 = cpu.rets, cpu.steps
++            draw = cpu.steps - prof['start'] if prof['start'] is not None else -1
++            prof['start'] = None
++
++            def done(c2):
++                del m.observe[back]
++                print('#prof draw %d present %d' % (draw, cpu.steps - t0), flush=True)
++            m.observe[back] = done
++        m.observe[sysm['gfx_clip_all']] = prof_clip
++        m.observe[sysm['gfx_present']] = prof_present
+     if 'SYSTEM_WaitUntil' in sysm:
+         m.observe[sysm['SYSTEM_WaitUntil']] = lambda c: ret()
+     if low:
+@@ -249,18 +271,36 @@
+             ret()
+ 
+         def ext_ok(at, n):
+-            good = at + n <= 0xB000 or 0xB000 <= at and at + n <= 0xC000 or 0xC0000 <= at and at + n <= 0xC8000 or 0xC8000 <= at and at + n <= 0xC9000 or 0xC9000 <= at and at + n <= 0x100000 or 0x100000 <= at and at + n <= 0x200000
++            good = at + n <= 0xB000 or 0xB000 <= at and at + n <= 0xD000 or 0xC0000 <= at and at + n <= 0xC8000 or 0xC8000 <= at and at + n <= 0xC9000 or 0xC9000 <= at and at + n <= 0x100000 or 0x100000 <= at and at + n <= 0x200000
+             if not good:
+                 print('EXT WRITE OUTSIDE %x' % at, flush=True)
+             return good
+ 
++        cut = [-1, None]                         # WaveX copy: CUT n FILE: a power cut at the n-th erase or program from now
++
++        def cut_here(half):
++            half()
++            open(cut[1], 'wb').write(ext)
++            print('#cut', flush=True)
++            raise StopIteration
++
+         def ext_erase(c):
+             at = c.R[0]
++            if cut[0] == 0:
++                cut_here(lambda: ext.__setitem__(slice(at, at + 0x800), bytes([255]) * 0x800))
++            cut[0] -= 1
+             if ext_ok(at, 0x1000):
+                 ext[at:at + 0x1000] = bytes([255]) * 0x1000
+             ret(0)
+ 
+         def ext_prog(c):
++            if cut[0] == 0:
++                data = bus.read(c.R[1], c.R[2])
++                def half():
++                    for k, v in enumerate(data[:len(data) // 2]):
++                        ext[c.R[0] + k] &= v
++                cut_here(half)
++            cut[0] -= 1
+             if ext_ok(c.R[0], c.R[2]):
+                 for k, v in enumerate(bus.read(c.R[1], c.R[2])):
+                     ext[c.R[0] + k] &= v
+@@ -271,8 +311,9 @@
+             line = sys.stdin.readline()
+             if not line or line.startswith('QUIT'):
+                 raise StopIteration
+-            if line.startswith('KEY '):      # KEY n: a key of the radio's own held for a while, once the keys are read
+-                held[:] = [int(line[4:]), 60]
++            if line.startswith('KEY '):      # KEY n [polls]: a key of the radio's own held for a while (WaveX copy: how long)
++                w = line[4:].split()
++                held[:] = [int(w[0]), int(w[1]) if len(w) > 1 else 60]
+                 line = ''
+             if line.startswith('PTT '):      # PTT a|b|ab|- [ms]: the PTT switches, held as a finger does (PA4, PA12 low), let go after ms
+                 w = line[4:].split()
+@@ -282,15 +323,25 @@
+             if line.startswith('KEYLATER '):  # as KEY, once the power-hold latch is low
+                 later[0] = int(line[9:])
+                 line = ''
++            if line.startswith('CUT '):      # WaveX copy: CUT n FILE
++                w = line[4:].split()
++                cut[0], cut[1] = int(w[0]), w[1]
++                line = ''
+             if line.startswith('EXT '):      # the external flash as it is now, into a file
+                 open(line[4:].strip(), 'wb').write(ext)
+                 line = ''
+             if line.startswith('SWITCH '):
+                 sw[0] = int(line[7:])
+                 line = ''
++            if line.startswith('RSSI '):     # WaveX copy: RSSI n: REG_67 while a signal is heard ((dBm + 160) x 2)
++                rssi_on[0] = int(line[5:])
++                line = ''
+             if line.startswith('RX '):       # RX 1: a strong signal at the BK4819, RX 0: none, RX f: on f (10 Hz) only
+                 signal[0] = int(line[3:])
+                 line = ''
++            if line.startswith('CTCSS '):    # WaveX copy (0.1.2): CTCSS n: the signal carries that tone (0.1 Hz), for
++                css[0] = int(line[6:])       # the chip's tone scan; 0: none
++                line = ''
+             if line.startswith('BATT '):     # BATT 694: the battery's ADC result, 10.875 mV a step. BATT 540 3000 600: 540 for 3000 looks, then 600
+                 batt = [int(x) for x in line[5:].split()] + [0, 0]
+                 def adc(base, b=batt):
+@@ -310,6 +361,11 @@
+                 print('#lcd %d %s' % (clock[0], 'same' if px == lcd_last[0] else px.hex()), flush=True)
+                 lcd_last[0] = px
+                 line = ''
++            if line.startswith('WHERE') and 'gUiWhere' in sysm:   # WaveX copy: where its screens are (ui.c gUiWhere)
++                w0, w1, w2, w3 = struct.unpack('<4I', bus.read(sysm['gUiWhere'], 16))   # (WaveX 0.1.1: 4 words)
++                print('#where %d %d %d %d %d %d %d %d' % (w0 & 255, w0 >> 8 & 255, w0 >> 16 & 255, w0 >> 24 & 15, w0 >> 28,
++                                                          w1, w2, w3), flush=True)
++                line = ''
+             if line.startswith('FSK '):      # FSK hex: a packet at the BK4819's modem, as a transmitter's FIFO had it
+                 fsk[:] = [bytes.fromhex(line[4:]), -2]
+                 line = ''
+@@ -377,11 +433,13 @@
+         for n, f in (('EXTFLASH_Init', lambda c: ret()), ('EXTFLASH_ReadId', lambda c: ret(0xC46015)), ('EXTFLASH_Read', ext_read),
+                      ('EXTFLASH_Erase4K', ext_erase), ('EXTFLASH_Program', ext_prog), ('EXTFLASH_ReadStatus', lambda c: ret()),
+                      ('UART_Receive', uart_rx), ('UART_Send', uart_tx), ('UART_SendStart', uart_start), ('KEYBOARD_Poll', keys)):
+-            m.observe[sysm[n]] = f
++            if n in sysm:                        # WaveX copy: names our image doesn't have are skipped
++                m.observe[sysm[n]] = f
+         def menu(c):                             # what the menu says at the bottom, as an event line
+             s = lambda a: bus.read(a, 22).split(b'\0')[0].decode('latin1') if a else ''
+             print('#menu %s|%s' % tuple(s(int.from_bytes(bus.read(c.R[0] + o, 4), 'little')) for o in (92, 96)), flush=True)
+-        m.observe[sysm['UI_MenuDraw']] = menu
++        if 'UI_MenuDraw' in sysm:
++            m.observe[sysm['UI_MenuDraw']] = menu
+         def adv_start(c):                        # Bluetooth advertising: what it would send, as an event line
+             print('#adv %d %s' % (c.R[2] & 0xFFFF, bus.read(c.R[0], c.R[1] & 0xFF).hex()), flush=True)
+             ret(1)
+@@ -423,14 +481,35 @@
+             if u[0] != mark[0]:                  # its place on the left: UI_F_
+                 mark[0] = u[0]
+                 print('#mark %d' % u[0], flush=True)
+-        m.observe[sysm['sleep_tick' if 'sleep_tick' in sysm else 'BATTERY_Level']] = status
++        if 'gUiStatus' in sysm:
++            m.observe[sysm['sleep_tick' if 'sleep_tick' in sysm else 'BATTERY_Level']] = status
+         signal = [0]
++        css, fcount = [0], [0]                   # WaveX copy (0.1.2): the tone heard (CTCSS 0.1 Hz), counter readings
++        rssi_on = [180]                          # WaveX copy: RSSI n sets REG_67 while a signal is heard
+         fsk, air, dtmf = [], [], []
+ 
+         def fsk_there():
+             return fsk and bk.get(0x59, 0) & 0x1000 and bk.get(0x3F, 0) & 0x1000
+ 
+         def bk_read(c):
++            if c.R[0] in (0x0D, 0x0E) and bk.get(0x32, 0) & 1:   # WaveX copy (0.1.2): the frequency counter (REG_32 bit 0)
++                f = signal[0] if signal[0] > 1 else 0             # counts a signal on f (RX f) through the front end for
++                if f and (f >= 30000000) != bool(bk.get(0x33, 0) & 0x20):   # its band (BK4819 GPIO5 set: UHF), with a
++                    f = 0                                         # wobble of 0-400 Hz; nothing: busy (REG_0D bit 15)
++                if c.R[0] == 0x0D:
++                    fcount[0] += 1
++                if not f:
++                    return ret(0x8000 if c.R[0] == 0x0D else 0)
++                if os.environ.get('WX_MISCOUNT'):         # WaveX copy (0.2.3): a very strong signal counted as 16/17 of it
++                    f = f * 16 // 17
++                f += fcount[0] % 3 * 20
++                return ret((f >> 16) & 0x7FF if c.R[0] == 0x0D else f & 0xFFFF)
++            if c.R[0] in (0x68, 0x69) and css[0]:              # WaveX copy (0.1.2): the tone scan hears CTCSS n with the
++                f = bk.get(0x38, 0) | bk.get(0x39, 0) << 16       # signal (no DCS: REG_69 bit 15 set)
++                heard = bk.get(0x30, 0) and signal[0] in (1, f)
++                if c.R[0] == 0x69:
++                    return ret(0x8000)
++                return ret(css[0] * 206489 // 100000 if heard else 0x8000)
+             if c.R[0] == 0x0C and (fsk_there() or bk.get(0x59, 0) & 0x800):
+                 return ret(1 | (2 if bk.get(0x30, 0) and signal[0] in (1, bk.get(0x38, 0) | bk.get(0x39, 0) << 16) else 0))   # the squelch's bit beside the interrupt's, as the chip has it
+             if c.R[0] == 0x0C and dtmf and signal[0] == 1:
+@@ -438,7 +517,7 @@
+             if c.R[0] in (0x0C, 0x67):
+                 f = bk.get(0x38, 0) | bk.get(0x39, 0) << 16
+                 heard = bk.get(0x30, 0) and signal[0] in (1, f)
+-                return ret({0x0C: 2, 0x67: 180}[c.R[0]] if heard else {0x0C: 0, 0x67: 60}[c.R[0]])
++                return ret({0x0C: 2, 0x67: rssi_on[0]}[c.R[0]] if heard else {0x0C: 0, 0x67: 60}[c.R[0]])
+             if c.R[0] == 0x5F and fsk:
+                 b, n = fsk
+                 fsk[1] = n + 2
+@@ -449,9 +528,14 @@
+             return ret(bk.get(c.R[0], 0))
+         m.observe[sysm['BK4819_ReadRegister']] = bk_read
+ 
++        bklog = os.environ.get('WX_BKLOG')
++        fsk_air_on, fsk_air = os.environ.get('WX_FSK_AIR'), [0, 0]
++
+         def bk_write(c):
+             r, v = c.R[0], c.R[1]
+             bk[r] = v
++            if bklog:                            # WaveX copy: every BK4819 write, as an event line
++                print('#bk %d %02X %04X' % (clock[0], r & 0xFF, v & 0xFFFF), flush=True)
+             if a.tones and r in (0x30, 0x70, 0x71, 0x72):
+                 print('#tone %d %02X %04X' % (clock[0], r, v), flush=True)
+             if r == 0x59 and v & 0x8000:
+@@ -461,8 +545,13 @@
+             if r == 0x59 and v & 0x800:          # the modem sends what is in its FIFO, as an event line
+                 print('#fsk %d %d %s %d %d' % (bk.get(0x38, 0) | bk.get(0x39, 0) << 16, bk.get(0x36, 0), bytes(air).hex(), bk.get(0x72, 0), slept[0]), flush=True)
+                 slept[0] = 0
++                if fsk_air_on:                   # WaveX copy (WX_FSK_AIR): "sent" only once the packet has had its time on
++                    pre, sync = (v >> 4 & 15) + 1, 4 if v & 8 else 2   # the air: preamble, sync, the length, 2 bytes of
++                    rate = (bk.get(0x72, 0) / 10.32444) or 450.0      # run-out, at REG_72's rate (TEXT: 54 bytes, 960 ms)
++                    fsk_air[:] = [clock[0], int((pre + sync + (bk.get(0x5D, 0) >> 8) + 2) * 8000 / rate + 0.5)]
++                    print('#fskair %d %d' % tuple(fsk_air), flush=True)
+             if r == 0x02:                        # the flags that were there
+-                bk[2] = 0x8000 if bk.get(0x59, 0) & 0x800 else 0
++                bk[2] = 0x8000 if bk.get(0x59, 0) & 0x800 and (not fsk_air_on or clock[0] - fsk_air[0] >= fsk_air[1]) else 0
+                 if dtmf and signal[0] == 1:
+                     bk[2], bk[0x0B] = 0x800, dtmf.pop(0) << 8
+                 elif fsk_there():
+@@ -555,7 +644,19 @@
+     m.observe[core['UPDATE_Mode']] = note('the update mode', True)
+     m.observe[sysm['_start']] = entered
+ 
++    ticklog, tick_lcd = os.environ.get('WX_TICKLOG'), [None]
++
+     def tick(c):
++        if ticklog:                              # WaveX copy: each pass of the main loop (APP_Tick), and how many
++            print('#tick %d' % clock[0], flush=True)   # pixels the pass before it changed on the screen
++            if getattr(m, 'lcd', None) is not None:
++                px = [tuple(m.lcd.ram[y][32:160]) for y in range(128)]
++                old = tick_lcd[0]
++                if old is not None:
++                    n = sum(a != b for ra, rb in zip(px, old) if ra != rb for a, b in zip(ra, rb))
++                    if n:
++                        print('#frame %d %d' % (clock[0], n), flush=True)
++                tick_lcd[0] = px
+         if a.ptt_no_pulls and not state['ticks']:   # APP_Init set the pulls before the first tick
+             p.regs[pa_pull_up] = p.regs.get(pa_pull_up, 0) & ~ptt_pins
+         state['ticks'] += 1

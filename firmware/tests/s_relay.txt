@@ -1,0 +1,94 @@
+args --calib --pins --tones --ext build/test_ext_air.bin
+batt 700
+wait 160
+note B1 relay off, as at every power-on: a text that may be relayed is heard, nothing is sent
+fskraw 101abe40c05c742b9ac8070e1c3870e0dda753a651a259b279f2aebdc3527e03
+wait 400
+note B2 Settings, Text, Relay: turned on; nothing is sent by that
+key MENU
+wait 10
+key #
+wait 20
+key UP
+key UP
+key UP
+key UP
+key MENU
+wait 15
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+wait 15
+key MENU
+wait 15
+shot air-05-relay-on
+key EXIT
+key EXIT
+key EXIT
+key EXIT
+wait 30
+expect scr=main
+note B3 a text that may be relayed: repeated once, the same sender and number, marked as repeated once
+fskraw 101abf40cd4f7736e8d94f4b3c7039ac91a753a651a259b279f2aebdc3067e03
+wait 400
+note B4 the sender's next try of it, and another relay's copy: nothing more
+fskraw 101abf40cd4f7736e8d94f4b3c7039ac91a753a651a259b279f2aebdc3067e03
+wait 300
+fskraw 101abf40cd4f7736e8d94f4b3c7039ac91a753a651a259b279f2aebdc2057e03
+wait 400
+note B5 the receipt for it from radio 6D: passed back once
+fskraw 103aae41cf083264c88d070e1c3870e0dda753a651a259b279f2f9efc3417e03
+wait 400
+note B6 an older radio's text (no mark), one repeated twice already, a name tag: nothing
+fskmsg 4D 12 FROM AN OLD ONE
+wait 300
+fskraw 101abd40d64e7b278dad46424e7d31a484a753a651a259b279f2aebdc1227e03
+wait 300
+fskraw 101aae4ec0567064c88d070e1c383ed09ee61fea51a259b278f2f9efc3427e03
+wait 300
+shot air-06-home-relay
+note B7 PTT while a repeat goes out: the repeat ends, the voice starts
+fskraw 101aba40c14c66449bc5485c483870e0dda753a651a259b279f2aebdc32d7e03
+wait 80
+ptt a
+wait 100
+ptt -
+wait 200
+note B8 GMRS 1: nothing is relayed; (the ID owed on 146.520 goes out there first)
+key 4
+key 6
+key 2
+key 5
+key 6
+key 2
+key #
+wait 1000
+expect freq=46256250
+key MENU
+wait 10
+key 1
+wait 30
+expect scr=text
+fskraw 101abb40cd57122385df540e1c3870e0dda753a651a259b279f2aebdc38a7e03
+wait 500
+expect texts=1
+key EXIT
+wait 10
+key EXIT
+wait 20
+note B9 back on 146.520, a text relayed, then quiet for a minute (Morse ID, 1 min): the relay's own ID
+key 1
+key 4
+key 6
+key 5
+key 2
+key 0
+key #
+wait 50
+fskraw 101ab840c357764489ca4647523870e0dda753a651a259b279f2aebdc3f47e03
+wait 8200

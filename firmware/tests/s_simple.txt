@@ -1,0 +1,62 @@
+args --calib --pins --tones --ext build/test_ext_simple.bin
+batt 700
+wait 160
+note S1 on from power-on: the first channel; MENU, digits, side key, V/M open nothing
+expect scr=simple freq=14652000
+shot simple-01
+key MENU
+key 5
+key VM
+key =
+expect scr=simple freq=14652000 fm=off entry=0
+note S2 UP: channel 3 (the empty one is passed over), round to channel 1, back
+key UP
+expect freq=46256250
+key UP
+expect freq=14652000
+key DOWN
+expect freq=46256250
+shot simple-02-frs
+rx 46256250
+wait 60
+shot simple-03-rx
+rx 0
+wait 100
+note S3 PTT A and PTT B both send on the channel shown, FRS 1
+ptt a 600
+wait 100
+ptt b 600
+wait 100
+expect scr=simple freq=46256250
+note S4 * held: the card; EXIT; and PTT from the card goes back and sends
+key * 90
+wait 10
+expect scr=sos
+shot simple-04-card
+key EXIT
+expect scr=simple
+key * 90
+wait 10
+ptt a 600
+wait 100
+expect scr=simple
+note S5 MENU held: the code; a wrong one, then the right one
+key MENU 90
+wait 10
+shot simple-05-code
+key 9
+key 9
+key 9
+key 9
+wait 10
+expect scr=simple
+key 1
+key 2
+key 3
+key 4
+wait 20
+expect scr=main
+shot simple-06-left
+wait 300
+cable EXT:build/simple_after.bin
+note END

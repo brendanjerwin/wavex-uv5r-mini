@@ -1,0 +1,30 @@
+args --ext build/test_ext.bin --calib
+wait 60
+note P0 (0.2.8) # on a channel: High or Low until the side leaves it, never saved
+key VM
+wait 40
+shot chp-01-channel
+key #
+wait 12
+shot chp-02-toggled-note
+wait 200
+shot chp-03-toggled
+note P1 PTT with it
+ptt a 400
+wait 80
+note P2 the next channel and back: the saved power again
+key UP
+wait 40
+key DOWN
+wait 40
+shot chp-04-saved-again
+key #
+wait 12
+key #
+wait 200
+shot chp-05-twice
+key VM
+wait 40
+key VM
+wait 40
+shot chp-06-vfo-and-back

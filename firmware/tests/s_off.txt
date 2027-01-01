@@ -1,0 +1,19 @@
+args --calib --pins --tones --ext build/test_ext_air.bin
+batt 700
+wait 160
+note O1 a text sent and confirmed: no ID yet, the chat may go on
+key MENU
+wait 10
+key MENU
+wait 30
+expect scr=text view=thread
+key 6
+wait 120
+key MENU
+wait 150
+fskreply 4D
+wait 150
+expect texts=1 sent=delivered
+note O2 the power switch off with the ID owed: it goes out first, then the radio switches off
+switch off
+wait 20000

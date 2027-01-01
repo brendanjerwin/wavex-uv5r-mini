@@ -1,0 +1,78 @@
+args --calib --pins --tones --ext build/test_ext_gmrs.bin
+batt 700
+wait 160
+note M6a Text set up before (N0CALL, receipts on, GMRS send On, the question answered): side A to FRS 1 (462.5625, channel 003), TEXT opens on the conversation
+key VM
+wait 10
+key 0
+key 0
+key 3
+wait 20
+key MENU
+wait 10
+key 1
+wait 30
+expect scr=text view=thread texts=0 sent=none
+note M6 digits (# held: 123) typed 26 times: the line stops at 25 there (25/25); MENU sends it, one packet (0.1.2e: no 30 s wait)
+key # 140
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+key 1 6
+wait 20
+key MENU
+wait 1500
+expect scr=text texts=1
+shot gmrs-06-too-long
+note M7 side A to 467.550 (VFO, a 467 MHz main channel: voice may use it as a repeater input): TEXT refuses (GMRS 467: no data), nothing sent
+key EXIT
+wait 20
+key EXIT
+wait 20
+key EXIT
+wait 200
+expect scr=main
+key VM
+wait 20
+key 4
+key 6
+key 7
+key 5
+key 5
+key 0
+key 0
+wait 30
+key MENU
+wait 10
+key 1
+wait 30
+expect scr=text texts=1
+key 2
+wait 120
+key MENU
+wait 60
+expect scr=text texts=1
+shot gmrs-07-467
+note END

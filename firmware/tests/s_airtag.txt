@@ -1,0 +1,88 @@
+args --calib --pins --tones --ext build/test_ext_air.bin
+batt 700
+wait 160
+note A1 the name tag is Off as built (a name and N0CALL are set): PTT on 146.520 sends the voice alone
+ptt a
+wait 150
+ptt -
+wait 200
+note A2 Settings, Text, Name tag: turned on; nothing is sent by that
+key MENU
+wait 10
+key #
+wait 20
+key UP
+key UP
+key UP
+key UP
+key MENU
+wait 15
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+wait 15
+key MENU
+wait 15
+shot air-01-name-tag-on
+key EXIT
+key EXIT
+key EXIT
+key EXIT
+wait 30
+expect scr=main
+note A3 PTT, 1.5 s: the voice, then one packet with ALEX and N0CALL inside the same transmission, about a second
+ptt a
+wait 150
+ptt -
+wait 50
+shot air-02-name-going-out
+wait 250
+note A4 PTT for a quarter of a second: too short, no tag
+ptt a
+wait 25
+ptt -
+wait 200
+note A5 PTT pressed again while the tag goes out: cut at once, then a voice transmission of its own (and its tag)
+ptt a
+wait 100
+ptt -
+wait 50
+ptt a
+wait 100
+ptt -
+wait 300
+note A6 on GMRS 1 (462.5625): the voice alone
+key 4
+key 6
+key 2
+key 5
+key 6
+key 2
+key #
+wait 20
+expect freq=46256250
+ptt a
+wait 150
+ptt -
+wait 250
+note A7 back on 146.520: a name tag heard on home: the island says who; a text there isn't shown or confirmed (Background off)
+key 1
+key 4
+key 6
+key 5
+key 2
+key 0
+key #
+wait 20
+expect freq=14652000
+fskraw 101aae4ec0567064c88d070e1c383ed09ee61fea51a259b278f2f9efc3427e03
+wait 60
+shot air-03-name-heard
+fskmsg 4D 31 NOT FOR HOME
+wait 300
+expect scr=main
+shot air-04-home

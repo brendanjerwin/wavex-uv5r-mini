@@ -1,0 +1,21 @@
+args --calib --pins --ext build/test_ext.bin
+note F1 the battery reads empty from the start (540: 5.87 V): a red battery; a change is made but must not be saved
+batt 540
+wait 200
+shot f1-empty-home
+cable EXT:build/flat_ext_before.bin
+key 1
+key 4
+key 5
+key 5
+key 0
+key 0
+key #
+wait 700
+cable EXT:build/flat_ext_after.bin
+note F2 thirty seconds empty: the warning
+wait 1000
+shot f2-warning
+note F3 sixty seconds: everything off (the screen is taken by WX_SHOT_AT; the session ends there)
+wait 6000
+note END

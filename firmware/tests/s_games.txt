@@ -1,0 +1,83 @@
+args --calib --ext build/test_ext.bin
+batt 700
+wait 160
+cable EXT:build/games_ext_before.bin
+note G1 GAMES (the grid's fourth page, the first tile): the list of games; nothing sent
+key MENU
+wait 10
+key *
+wait 15
+key *
+wait 15
+expect scr=apps page=2
+key 1
+wait 20
+expect scr=games
+shot games-01-list
+note G2 Snake (1): MENU plays, it moves on its own; PTT in a game sends nothing; EXIT pauses it and goes back to the list
+key 1
+wait 20
+expect scr=snake
+key MENU
+wait 60
+shot games-02-snake
+ptt a 600
+wait 80
+ptt b 600
+wait 80
+expect scr=snake
+key EXIT
+wait 10
+expect scr=games
+note G3 Tetris (2): MENU plays; DOWN held drops piece after piece until the well is full: game over, the best kept
+key 2
+wait 20
+expect scr=tetris
+key MENU
+wait 20
+key 4
+key 2
+key 6
+key 0
+wait 20
+shot games-03-tetris
+key DOWN 3200
+wait 60
+shot games-04-tetris-over
+expect scr=tetris
+ptt a 600
+wait 80
+expect scr=tetris
+key EXIT
+wait 10
+expect scr=games
+note G4 2048 (3): MENU plays; 2 4 6 8 slide; EXIT back to the list, the best scores on it
+key 3
+wait 20
+expect scr=g2048
+key MENU
+wait 10
+key 2
+key 4
+key 8
+key 6
+key 2
+key 4
+wait 10
+shot games-05-2048
+key EXIT
+wait 10
+expect scr=games
+shot games-06-list-best
+cable EXT:build/games_ext_after.bin
+note G5 EXIT twice: the grid, then home; PTT A on home sends on A as always
+key EXIT
+wait 10
+expect scr=apps page=2
+key EXIT
+wait 10
+expect scr=main
+ptt a 600
+wait 80
+wait 100
+note END

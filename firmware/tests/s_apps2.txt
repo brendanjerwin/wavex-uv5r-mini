@@ -1,0 +1,106 @@
+args --calib --pins --ext build/test_ext.bin
+batt 700
+wait 160
+note P1 a signal on 146.520 (side A), heard on home a moment, then gone: RECENT keeps it
+rx 14652000
+wait 120
+rx 0
+wait 60
+key MENU
+wait 10
+expect scr=apps app=0 page=0
+shot apps2-01-grid
+note P2 SCOPE (3): sweeps around A's 146.520, the signal there is the peak; nothing sent
+rx 14652000
+key 3
+wait 20
+expect scr=scope
+wait 600
+shot apps2-02-scope
+key *
+wait 400
+shot apps2-03-scope-zoom
+note P3 MENU tunes A to the peak and goes home; nothing sent
+key MENU
+wait 20
+expect scr=main side=a
+rx 0
+note P4 REPEATER FINDER (4): a carrier on 146.940 is found, listened to and listed; nothing sent
+key MENU
+wait 10
+rx 14694000
+key 4
+wait 20
+expect scr=finder
+wait 700
+shot apps2-04-finder
+wait 600
+shot apps2-05-finder-found
+rx 0
+key EXIT
+wait 10
+note P5 RECENT (5): what was heard, newest first
+key 5
+wait 20
+expect scr=recent
+shot apps2-06-recent
+key EXIT
+wait 10
+note P6 the last page (0.1.6: three pages), then TONE SCAN from Tools: nothing heard; nothing sent
+key 0
+wait 15
+key 0
+wait 15
+expect scr=apps page=2
+shot apps2-07-grid-page3
+key 2
+wait 20
+expect scr=tools
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+wait 20
+expect scr=tonescan
+shot apps2-08-tonescan
+key EXIT
+wait 10
+key EXIT
+wait 10
+note P7 the same page: GAMES (0.1.2: Snake is one of its games)
+expect scr=apps page=2
+shot apps2-09-grid-page4
+note P8 SNAKE (GAMES, then 1): MENU starts it, it moves on its own, 8 and 4 steer; EXIT pauses and goes back; nothing sent
+key 1
+wait 20
+expect scr=games
+key 1
+wait 20
+expect scr=snake
+shot apps2-10-snake-ready
+key MENU
+wait 60
+key 8
+wait 60
+key 4
+wait 30
+shot apps2-11-snake-playing
+key EXIT
+wait 10
+expect scr=games
+key EXIT
+wait 10
+expect scr=apps page=2
+key EXIT
+wait 20
+expect scr=main

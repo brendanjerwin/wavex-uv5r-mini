@@ -1,0 +1,59 @@
+args --calib --pins --tones --ext build/test_ext.bin
+batt 700
+wait 160
+note C0 Settings > Text > GMRS send On; side A to 462.5625 (VFO, seven digits); Text, A typed (nothing sent: GMRS data waits 30 s from power-on)
+key MENU
+wait 10
+expect scr=apps
+key #
+wait 20
+expect scr=settings
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+wait 20
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+wait 20
+key EXIT
+key EXIT
+wait 10
+key EXIT
+wait 30
+expect scr=main
+key 4
+key 6
+key 2
+key 5
+key 6
+key 2
+key 5
+wait 30
+expect scr=main freq=46256250
+key MENU
+wait 10
+key 1
+wait 30
+expect scr=text view=ask texts=0
+key MENU
+wait 20
+expect scr=text view=thread texts=0
+key 2
+wait 120
+note C1 (0.1.1 review S3) more than 30 s after power-on, MENU sends A: GMRS data, sent without the main loop; 0.3 s in, the programming hello on the cable: it unkeys at once (well before the packet's 0.96 s)
+wait 2800
+key MENU
+wait 30
+cable PROG
+wait 100
+expect scr=text texts=1
+shot gmrs-cable-cut
+wait 300
+note END

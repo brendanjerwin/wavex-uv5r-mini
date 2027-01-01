@@ -1,0 +1,79 @@
+args --calib --pins --tones --ext build/test_ext.bin
+batt 700
+wait 160
+note M0 GMRS send is Off by default (a WaveX text is not addressed to one radio yet: the 0.1.1 review's B3): side A to FRS 1 (462.5625, channel 003), TEXT, A typed, MENU: refused (Send off), nothing sent; then Settings > Text > GMRS send On (the licensee's call)
+key VM
+wait 10
+key 0
+key 0
+key 3
+wait 20
+key MENU
+wait 10
+key 1
+wait 30
+expect scr=text view=ask texts=0
+key MENU
+wait 20
+expect scr=text view=thread texts=0 sent=none
+key 2
+wait 10
+key MENU
+wait 40
+expect scr=text texts=0 sent=none
+shot gmrs-00-send-off
+key *
+key EXIT
+wait 20
+expect scr=apps
+key #
+wait 20
+expect scr=settings
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+wait 20
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+wait 20
+shot gmrs-00b-send-on
+key EXIT
+key EXIT
+wait 10
+expect scr=apps
+key 1
+wait 30
+expect scr=text texts=0 sent=none
+note M1 within 30 s of power-on: A typed, MENU sends A at once (0.1.2e: no 30 s wait): one transmission on 462.5625, one packet, no ID, keyed at most 1 s
+key 2
+wait 10
+key MENU
+wait 60
+expect scr=text texts=1
+shot gmrs-01-power-on-wait
+note M2 MENU with nothing typed: the quick texts open (EXIT closes them), nothing sent; no receipt comes and nothing more is sent (one try on GMRS: no automatic retries)
+wait 2600
+key MENU
+wait 40
+shot gmrs-02-sent
+wait 500
+expect scr=text texts=1
+shot gmrs-03-sent
+key EXIT
+wait 40
+note M3 A typed, MENU sends it at once: one transmission on 462.5625, one packet, no ID, keyed at most 1 s; 5 s more: nothing else goes out
+key 2
+wait 120
+key MENU
+wait 60
+expect scr=text texts=2
+shot gmrs-04-wait
+wait 700
+note END receipts on GMRS (M4, M5) are s_gmrs2.txt's, the 25 characters and GMRS 467 (M6, M7) s_gmrs3.txt's (runs of their own: the emulator's memory)

@@ -1,0 +1,85 @@
+args --calib --ext build/test_ext.bin
+note boot: run with WX_SHOT_AT=300 for the boot screen (no cable polls happen while it shows)
+batt 700
+wait 160
+shot 02-home-a-vfo
+note receive on A, S9+20
+rssi 214
+rx 1
+wait 40
+shot 03-home-receive
+rx 0
+rssi 180
+wait 30
+note PTT-A sends on A, at Low
+ptt a
+wait 40
+shot 04-home-transmit-a
+ptt -
+wait 40
+note PTT-B: B comes up (the slide) and sends on B
+ptt b
+wait 5
+shot 05-slide-a-to-b
+wait 30
+shot 06-home-transmit-b
+ptt -
+wait 40
+shot 07-home-b
+note B to channel 008, GMRS 20 (a repeater, tones)
+key VM
+key 0
+key 0
+key 8
+wait 20
+shot 08-home-b-channel
+note dual watch (on): a signal on A's frequency only: the island lights green with A's reading
+rx 14652000
+wait 150
+shot 09-island-a-heard
+rx 0
+wait 80
+note A/B: A comes up without sending
+press AB 8
+wait 10
+shot 10-slide-b-to-a
+wait 30
+shot 11-home-a
+note A on channel 108: three digits, a twelve-letter name, a -5 MHz repeater
+key VM
+key 1
+key 0
+key 8
+wait 20
+shot 12-home-long-name
+note scan (VFO band)
+key VM
+wait 10
+key # 140
+wait 40
+shot 13-home-scan
+key EXIT
+wait 30
+note monitor: the ≡ key (below B) held
+press = 160
+wait 50
+shot 14-home-monitor
+wait 130
+note key lock: * held (0.2.0, as stock); the island says it
+key * 140
+wait 4
+shot 15-home-locked-note
+wait 300
+shot 16-home-locked
+key * 140
+wait 300
+note typing a frequency
+key 1
+key 4
+key 6
+key 2
+wait 5
+shot 17-home-entry
+key EXIT
+wait 20
+note END

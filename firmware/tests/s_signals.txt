@@ -1,0 +1,73 @@
+args --calib --pins --tones --ext build/test_ext_sig.bin
+batt 700
+wait 160
+note G1 TEXT listens in the background on home (its modem set up); SIGNALS from Tools (0.1.5: the folder on the last page): TEXT lets the modem go, SIGNALS sets its own up and the DTMF decoder; nothing sent
+wait 100
+key MENU
+wait 10
+key *
+wait 10
+key *
+wait 10
+expect scr=apps page=2
+key 2
+wait 40
+expect scr=tools
+key DOWN
+wait 5
+key DOWN
+wait 5
+key DOWN
+wait 5
+key DOWN
+wait 5
+key DOWN
+wait 5
+key DOWN
+wait 5
+key MENU
+wait 40
+expect scr=signals lines=0 ready=1 inv=0 digits=0
+shot signals-01-listening
+note G2 DTMF D123D heard on A at S8: five digits on the card, the last D; nothing sent
+rx 1
+rssi 170
+dtmf D123D
+wait 30
+expect scr=signals digits=5 last=D
+rx 14652000
+note G3 a PTT ID from unit 1234 (op 01, arg 80; tests/sig_wire.py): listed; a call from 1701 to 1400 (op 35, two blocks): on top
+fskraw 21b6c6c02afaf94cedff0ceb33c5
+wait 40
+expect scr=signals lines=1 good=1 bad=0 unit=234
+fskraw 13bad22ab53c837ad9e3e1bac5c9135f7ed962c93a378aa0067696cf
+wait 40
+expect scr=signals lines=2 good=2 unit=400 digits=5
+shot signals-02-heard
+note G4 the PTT ID with one tone wrong: refused by the CRC, the list as it was
+fskraw 21b6c6c03afaf94cedff0ceb33c5
+wait 40
+expect scr=signals lines=2 good=2 bad=1 unit=400
+note G5 after a pause, more DTMF: a new string *456#
+wait 250
+rx 1
+dtmf *456#
+wait 30
+expect scr=signals digits=5 last=#
+rx 0
+note G6 # inverts the chip's FSK data and # puts it back; EXIT: the registers put back, TEXT listens again on home; nothing sent
+key #
+wait 30
+expect scr=signals inv=1
+key #
+wait 30
+expect scr=signals inv=0
+key EXIT
+wait 30
+expect scr=tools
+key EXIT
+wait 30
+expect scr=apps
+key EXIT
+wait 150
+expect scr=main

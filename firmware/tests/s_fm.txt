@@ -1,0 +1,103 @@
+args --calib --ext build/test_ext.bin
+batt 700
+wait 160
+note F1 the side key below B, a short press: the FM radio, playing on 100.0 MHz
+key = 10
+wait 20
+expect scr=fm fm=play khz=100000
+shot fm-01-playing
+note F2 typed: 1 0 0 7 = 100.7
+key 1 10
+key 0 10
+key 0 10
+key 7 10
+wait 10
+expect scr=fm fm=play khz=100700
+shot fm-02-typed
+note F3 MENU: the presets; hash keeps 100.7 in preset 1
+key MENU 10
+wait 5
+shot fm-03-presets
+key # 10
+wait 5
+key EXIT 10
+wait 5
+expect scr=fm khz=100700
+note F4 star and hash: 0.1 MHz down, then up
+key * 10
+wait 5
+expect khz=100600
+key # 10
+key # 10
+wait 5
+expect khz=100800
+note F5 preset 1 from the presets: back on 100.7
+key MENU 10
+key 1 10
+wait 5
+expect scr=fm khz=100700
+note F6 UP: a seek (stops on a station, or once round)
+key UP 10
+wait 400
+expect scr=fm fm=play
+key 1 10
+key 0 10
+key 0 10
+key 7 10
+wait 5
+note F7 EXIT: home, FM playing on, shown in the island
+key EXIT 10
+wait 20
+expect scr=main fm=play khz=100700
+shot fm-04-home-capsule
+note F8 a signal while FM plays: FM quiet, the radio heard
+rssi 196
+rx 1
+wait 30
+expect scr=main fm=held
+shot fm-05-home-heard
+note F9 the signal gone: FM back 3 s later, not before
+rx 0
+wait 150
+expect fm=held
+wait 300
+expect scr=main fm=play
+note F10 PTT A during FM: sends on A, the FM receiver closed for it
+ptt a 1000
+wait 50
+expect fm=tx
+wait 100
+note F11 3 s after the transmission: FM again
+wait 400
+expect scr=main fm=play
+note F12 the FM radio's screen (dock 8): PTT B sends on B from there, home shown
+key MENU 10
+key 8 10
+wait 10
+expect scr=fm fm=play
+ptt b 1000
+wait 50
+expect scr=main fm=tx side=b
+wait 500
+expect fm=play
+note F13 a signal with the FM radio's screen shown: home, the radio heard
+key MENU 10
+key 8 10
+wait 10
+expect scr=fm
+rx 1
+wait 30
+expect scr=main fm=held
+rx 0
+wait 450
+expect fm=play
+note F14 the side key again: FM off
+key = 10
+wait 20
+expect scr=main fm=off
+shot fm-06-off
+note F15 held: the monitor, FM stays off
+key = 80
+wait 10
+expect scr=main fm=off
+note END

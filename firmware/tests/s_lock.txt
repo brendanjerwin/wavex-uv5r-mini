@@ -1,0 +1,57 @@
+args --calib --ext build/test_ext.bin
+batt 783
+wait 160
+expect scr=main
+note K1 (0.1.9) Settings, Keys, Key lock on: EXIT is refused; * held (0.2.0, as stock) unlocks there, EXIT works again
+key MENU
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+wait 10
+expect scr=settings
+key DOWN
+key DOWN
+key MENU
+wait 10
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+shot lock-01-keys
+key MENU
+wait 10
+shot lock-02-locked
+key EXIT
+key EXIT
+key EXIT
+wait 10
+expect scr=settings
+key * 90
+wait 10
+shot lock-03-unlocked
+key EXIT
+key EXIT
+key EXIT
+key EXIT
+wait 150
+expect scr=main
+shot lock-04-home-battery
+note K2 home: * held (0.2.0, as stock) locks, held again unlocks
+key * 90
+wait 10
+key MENU
+wait 10
+expect scr=main
+key * 90
+wait 10
+key MENU
+wait 10
+expect scr=apps
+note END

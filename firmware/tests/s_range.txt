@@ -1,0 +1,120 @@
+args --calib --pins --ext build/test_ext_full.bin
+batt 720
+wait 200
+note R1 TX range Full (the tests' default; the factory limits 136-174 and 400-520 MHz): 151.820 on A sends
+key 1
+key 5
+key 1
+key 8
+key 2
+key 0
+key 0
+wait 10
+expect scr=main freq=15182000 entry=0
+shot r1-full
+ptt a 300
+wait 40
+ptt -
+wait 30
+note R2 223.500 (inside the factory 220-260 MHz, but no transmit path): nothing sent
+key 2
+key 2
+key 3
+key 5
+key 0
+key 0
+key 0
+wait 10
+ptt a 300
+wait 40
+ptt -
+wait 30
+note R3 425.000 (Line A is left out only in Ham + GMRS): sends
+key 4
+key 2
+key 5
+key 0
+key 0
+key 0
+key 0
+wait 10
+ptt a 300
+wait 40
+ptt -
+wait 30
+note R4 Settings, Transmit, TX range: Ham + GMRS; 151.820 sends nothing, 146.520 sends
+key MENU
+wait 10
+key #
+wait 20
+expect scr=settings
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+wait 20
+key MENU
+key UP
+key MENU
+wait 10
+shot r4-ham-gmrs
+key EXIT
+key EXIT
+wait 10
+key EXIT
+wait 20
+expect scr=main
+key 1
+key 5
+key 1
+key 8
+key 2
+key 0
+key 0
+wait 10
+ptt a 300
+wait 40
+ptt -
+wait 30
+key 1
+key 4
+key 6
+key 5
+key 2
+key 0
+key 0
+wait 10
+ptt a 300
+wait 40
+ptt -
+wait 30
+note R5 TX range: Listen only; 146.520 sends nothing; the card shows RX
+key MENU
+wait 10
+key #
+wait 20
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key DOWN
+key MENU
+wait 20
+key MENU
+key UP
+key MENU
+wait 10
+key EXIT
+key EXIT
+wait 10
+key EXIT
+wait 20
+expect scr=main freq=14652000
+shot r5-listen
+ptt a 300
+wait 40
+ptt -
+wait 30
+note END

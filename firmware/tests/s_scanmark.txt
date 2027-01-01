@@ -1,0 +1,26 @@
+args --calib --ext build/test_ext.bin
+batt 700
+wait 160
+note M1 a channel; V/M held, Down, MENU: out of the scan list; again: back in
+key VM
+wait 40
+cable EXT:build/scanmark_0.bin
+key VM 140
+wait 10
+expect scr=zones zpage=menu
+key DOWN
+wait 5
+shot scanmark-01
+key MENU
+wait 60
+shot scanmark-02-off
+expect scr=zones zpage=menu
+cable EXT:build/scanmark_1.bin
+key MENU
+wait 60
+expect scr=zones zpage=menu
+cable EXT:build/scanmark_2.bin
+key EXIT
+wait 10
+expect scr=main
+note END
